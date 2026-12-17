@@ -1,6 +1,6 @@
 # Transformer-Based Automated Student Response Scoring and Fairness Evaluation
 
-**Research portfolio project • Version 1: synthetic baseline, BERT training/evaluation and saved-model inference validated on macOS; Version 2: real-data protocol started**
+**Research portfolio project • Version 1: synthetic baseline, BERT training/evaluation and saved-model inference validated on macOS; Version 2: real-data baseline evaluated; BERT pending**
 
 An educational measurement research prototype comparing a conventional NLP baseline with a fine-tuned BERT encoder for predicting holistic writing scores (1–6). The central research question is whether a transformer can improve held-out human–machine agreement while maintaining acceptable error patterns across student subgroups.
 
@@ -8,7 +8,7 @@ This repository is an AI-assisted starter for independent review, execution and 
 
 ## Latest validated milestone — December 17, 2026
 
-The AI-assisted research prototype was executed on a macOS Apple Silicon (arm64) development environment. Version 1 training, evaluation, comparison and standalone saved-model inference are complete on synthetic data; Version 2 real-data evaluation is pending.
+The AI-assisted research prototype was executed on a macOS Apple Silicon (arm64) development environment. Version 1 training, evaluation, comparison and standalone saved-model inference are complete on synthetic data; Version 2 real-data baseline evaluation is complete; BERT evaluation is pending.
 
 | Component | Verified result |
 |---|---|
@@ -22,7 +22,7 @@ The AI-assisted research prototype was executed on a macOS Apple Silicon (arm64)
 | BERT fine-tuning | Completed: 1 epoch, batch size 4, max length 128; validation and test evaluation completed |
 | Saved BERT single-response inference | Verified; fictional example returned score 2 (raw output 1.9253547191619873) |
 | Held-out comparative report | Completed; matching evaluation-data fingerprint |
-| Real-data evaluation | Pending |
+| Real-data evaluation | TF-IDF baseline completed on 3,119 held-out essays; BERT pending |
 
 ### Verified saved-model inference (December 17, 2026)
 
@@ -73,7 +73,7 @@ The held-out comparison used the same 96 synthetic examples (matching evaluation
 
 ### Version 2: real-data experiment
 
-The [PERSUADE 2.0 experiment protocol](reports/V2_PERSUADE_EXPERIMENT.md) and local split-audit module (`aes/audit.py`) are now available. The audit has passed on synthetic data; the actual corpus has not yet been acquired, trained on, or evaluated.
+The [PERSUADE 2.0 experiment protocol](reports/V2_PERSUADE_EXPERIMENT.md) and local split-audit module (`aes/audit.py`) are now available. The PERSUADE 2.0 training release has been processed into 15,593 unique essays (9,355 training; 3,119 validation; 3,119 internal test). The split audit passed and the real-data TF-IDF baseline achieved held-out QWK 0.7430, MAE 0.4764 and adjacent agreement 98.04%. ELL subgroup diagnostics and limitations are detailed in the [Version 2 baseline results](reports/V2_BASELINE_RESULTS.md). Real-data BERT training and comparison remain pending.
 
 ## Research questions
 
@@ -141,7 +141,7 @@ python -m aes.transformer --data data/demo --out runs/demo-bert \
   --model google-bert/bert-base-uncased --epochs 1 --batch-size 4 --max-length 128
 ```
 
-The first run downloads pretrained model weights. Version 1 chooses CUDA when available and otherwise CPU; Apple Silicon MPS acceleration is not yet implemented in the training script. CPU training may take time. Successful completion should produce a saved checkpoint, training history, run configuration, validation metrics and test metrics in `runs/demo-bert/`.
+The first run downloads pretrained model weights. The training script now supports `--device auto|cuda|mps|cpu` and batch progress via `--log-every`. Auto prefers CUDA, then MPS, then CPU. Apple MPS support has passed syntax compilation only; run a synthetic smoke test on the Mac before real-data training. CPU training may take time. Successful completion should produce a saved checkpoint, training history, run configuration, validation metrics and test metrics in `runs/demo-bert/`.
 
 Only once the training run finishes successfully, run:
 
@@ -241,8 +241,9 @@ Dockerfile packages the baseline inference CLI, not a hosted production API or t
 - [x] Generate and commit synthetic comparative evaluation report
 - [x] Verify separate saved-BERT inference CLI (December 17, 2026)
 - [x] Prepare and test Version 2 audit module on synthetic data; document real-data protocol
-- [ ] Acquire PERSUADE 2.0, confirm real input fields, data provenance, and split coverage
-- [ ] Execute baseline and BERT fine-tuning on real data; evaluate the held-out test set
+- [x] Acquire PERSUADE 2.0 training release, confirm real input fields, data provenance, and split coverage
+- [x] Execute real-data baseline and evaluate the internal test split
+- [ ] Validate Apple MPS support locally, execute real-data BERT fine-tuning and compare models on the same test data
 - [ ] Add prompt-level, length/truncation, uncertainty and out-of-domain analysis
 - [ ] Review aggregate results for privacy and reproducibility before publishing
 - [ ] Independently explain architecture, training, QWK, label reliability, and subgroup error interpretation
