@@ -1,10 +1,38 @@
 # Transformer-Based Automated Student Response Scoring and Fairness Evaluation
 
-**Research portfolio starter • Status: synthetic baseline tested; real-data and transformer experiments pending**
+**Research portfolio project • Status: Mac environment and synthetic baseline validated; BERT smoke test and real-data experiments pending**
 
 An educational measurement research prototype comparing a conventional NLP baseline with a fine-tuned BERT encoder for predicting holistic writing scores (1–6). The central research question is whether a transformer can improve held-out human–machine agreement while maintaining acceptable error patterns across student subgroups.
 
 This repository is an AI-assisted starter for independent review, execution and extension. Do not present it as a completed experiment, independently authored work, or a validated scoring system. No CDE, clinical, or other confidential records are used.
+
+## Latest validated milestone — December 16, 2026
+
+The synthetic baseline was independently executed on a macOS Apple Silicon (arm64) development environment.
+
+| Component | Verified result |
+|---|---|
+| Conda environment | `student_scoring` — Python 3.11.18 |
+| Core dependencies | NumPy 2.4.6, pandas 2.3.3, scikit-learn 1.9.1, Joblib 1.6.0 |
+| Transformer dependencies | PyTorch 2.15.0 and Hugging Face Transformers 4.57.6 imported successfully |
+| Unit tests | 6/6 passed |
+| Synthetic data preparation | 480 examples; 288 training, 96 validation, 96 test |
+| Baseline training and evaluation | Completed |
+| Local inference | Completed; fictional example returned score 2 (raw output approximately 2.3554) |
+| BERT fine-tuning | Pending |
+| Real-data evaluation | Pending |
+
+### Synthetic baseline results
+
+| Metric | Validation (n=96) | Test (n=96) |
+|---|---:|---:|
+| Quadratic weighted kappa (QWK) | 1.000 | 1.000 |
+| Mean absolute error (MAE) | 0.000 | 0.000 |
+| Exact agreement | 100% | 100% |
+| Adjacent agreement | 100% | 100% |
+| Mean signed error | 0.000 | 0.000 |
+
+**Interpretation:** The fictional examples intentionally contain score-correlated patterns, so these perfect baseline results are a software smoke test only. They do not demonstrate validity, fairness, or generalization on actual student responses. No transformer performance metrics are reported yet.
 
 ## Research questions
 
@@ -32,12 +60,22 @@ flowchart TD
 
 ## Quick start (synthetic end-to-end demonstration)
 
-Python 3.10–3.12; Python 3.11 is recommended. From this repository:
+Python 3.10–3.12; Python 3.11 is recommended. Python 3.13 is not supported by the current package configuration. Run the following from the project directory (`12_transformer-student-response-scoring` within the Machine_learning repository).
+
+For macOS with Anaconda, use the following tested setup (if a separate virtual environment is active, deactivate it first):
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
+conda create -n student_scoring python=3.11 -y
+conda activate student_scoring
+python --version
 python -m pip install -e .
+```
+
+Alternatively, use a compatible Python interpreter with venv: `python3.11 -m venv .venv`, then `source .venv/bin/activate` (macOS/Linux) and `python -m pip install -e .`.
+
+Run the validated baseline workflow:
+
+```bash
 python -m unittest discover -s tests -v
 python -m aes.data --synthetic --out data/demo
 python -m aes.baseline --data data/demo --out runs/demo-baseline
@@ -45,6 +83,35 @@ python -m aes.predict --type baseline --model runs/demo-baseline/model.joblib --
 ```
 
 On Windows activate with `.venv\Scripts\activate`. Outputs are local and ignored by Git. The generated 480 essays are artificial and intentionally have rubric-correlated text patterns. Their apparent agreement is **not** evidence of accuracy on real essays, model fairness, human-rater agreement, or generalization.
+
+## Transformer smoke test (next milestone)
+
+After the baseline succeeds, install and verify the optional transformer dependencies:
+
+```bash
+python -m pip install -e '.[transformer]'
+python -c "import torch, transformers; print(torch.__version__); print(transformers.__version__)"
+```
+
+Run a small synthetic fine-tuning experiment before using real essays:
+
+```bash
+python -m aes.transformer --data data/demo --out runs/demo-bert \
+  --model google-bert/bert-base-uncased --epochs 1 --batch-size 4 --max-length 128
+```
+
+The first run downloads pretrained model weights. Version 1 chooses CUDA when available and otherwise CPU; Apple Silicon MPS acceleration is not yet implemented in the training script. CPU training may take time. Successful completion should produce a saved checkpoint, training history, run configuration, validation metrics and test metrics in `runs/demo-bert/`.
+
+Only once the training run finishes successfully, run:
+
+```bash
+python -m aes.predict --type transformer --model runs/demo-bert/model \
+  --max-length 128 --text "A fictional response about school gardens."
+python -m aes.compare --baseline runs/demo-baseline/test/metrics.json \
+  --transformer runs/demo-bert/test/metrics.json --out reports/synthetic_comparison.md
+```
+
+Keep the synthetic comparison labeled as a smoke test. It is not a real-data benchmark.
 
 ## Real dataset: PERSUADE 2.0
 
@@ -118,14 +185,17 @@ Dockerfile packages the baseline inference CLI, not a hosted production API or t
 - `tests/test_core.py`: deterministic metric and data validation tests
 - `reports/SMOKE_TEST.md`: actual synthetic baseline test record
 - `MODEL_CARD.md`: intended use, limits and release checklist
-- `.github/workflows/ci.yml`: baseline smoke workflow (local tests executed; hosted CI pending)
+- `.github/workflows/ci.yml`: example baseline smoke workflow (local tests executed; hosted CI pending; in a monorepo, workflows must be configured at the repository root to run)
 
 ## Status and next steps
 
-- [x] Data preparation, duplicate-safe split, baseline training and inference implemented and exercised on synthetic data
-- [x] QWK, MAE and subgroup analysis unit tests passed
-- [ ] Confirm real input fields, data provenance, and split coverage
-- [ ] Execute BERT fine-tuning and evaluate a held-out real test set
+- [x] Python 3.11 Conda environment and baseline dependencies installed on macOS
+- [x] Data preparation, duplicate-safe split, baseline training and inference exercised on synthetic data
+- [x] All six unit tests passed
+- [x] PyTorch and Hugging Face Transformers installed and imported on macOS
+- [ ] Complete synthetic BERT smoke test and local transformer inference
+- [ ] Acquire PERSUADE 2.0, confirm real input fields, data provenance, and split coverage
+- [ ] Execute baseline and BERT fine-tuning on real data; evaluate the held-out test set
 - [ ] Add prompt-level, length/truncation, uncertainty and out-of-domain analysis
 - [ ] Review aggregate results for privacy and reproducibility before publishing
 - [ ] Independently explain architecture, training, QWK, label reliability, and subgroup error interpretation
