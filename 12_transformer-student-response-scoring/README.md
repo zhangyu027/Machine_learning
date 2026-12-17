@@ -1,6 +1,6 @@
 # Transformer-Based Automated Student Response Scoring and Fairness Evaluation
 
-**Research portfolio project • Status: Mac environment and synthetic baseline validated; BERT smoke test and real-data experiments pending**
+**Research portfolio project • Version 1: synthetic baseline and BERT training/evaluation validated on macOS; Version 2: real-data protocol started**
 
 An educational measurement research prototype comparing a conventional NLP baseline with a fine-tuned BERT encoder for predicting holistic writing scores (1–6). The central research question is whether a transformer can improve held-out human–machine agreement while maintaining acceptable error patterns across student subgroups.
 
@@ -8,7 +8,7 @@ This repository is an AI-assisted starter for independent review, execution and 
 
 ## Latest validated milestone — December 16, 2026
 
-The synthetic baseline was independently executed on a macOS Apple Silicon (arm64) development environment.
+The AI-assisted research prototype was executed on a macOS Apple Silicon (arm64) development environment. Version 1 training, evaluation and comparison are complete on synthetic data; Version 2 real-data evaluation is pending.
 
 | Component | Verified result |
 |---|---|
@@ -19,10 +19,12 @@ The synthetic baseline was independently executed on a macOS Apple Silicon (arm6
 | Synthetic data preparation | 480 examples; 288 training, 96 validation, 96 test |
 | Baseline training and evaluation | Completed |
 | Local inference | Completed; fictional example returned score 2 (raw output approximately 2.3554) |
-| BERT fine-tuning | Pending |
+| BERT fine-tuning | Completed: 1 epoch, batch size 4, max length 128; validation and test evaluation completed |
+| Saved BERT single-response inference | Pending separate CLI confirmation |
+| Held-out comparative report | Completed; matching evaluation-data fingerprint |
 | Real-data evaluation | Pending |
 
-### Synthetic baseline results
+### Synthetic baseline and BERT results
 
 | Metric | Validation (n=96) | Test (n=96) |
 |---|---:|---:|
@@ -32,7 +34,31 @@ The synthetic baseline was independently executed on a macOS Apple Silicon (arm6
 | Adjacent agreement | 100% | 100% |
 | Mean signed error | 0.000 | 0.000 |
 
-**Interpretation:** The fictional examples intentionally contain score-correlated patterns, so these perfect baseline results are a software smoke test only. They do not demonstrate validity, fairness, or generalization on actual student responses. No transformer performance metrics are reported yet.
+**BERT evaluation (one epoch; training loss 3.1226):**
+
+| Metric | Validation (n=96) | Test (n=96) |
+|---|---:|---:|
+| QWK | 0.9651 | 0.9718 |
+| MAE | 0.1979 | 0.1458 |
+| Exact agreement | 80.21% | 85.42% |
+| Adjacent agreement | 100% | 100% |
+| Mean signed error | -0.1979 | -0.1458 |
+| Under-scoring rate | 19.79% | 14.58% |
+| Over-scoring rate | 0% | 0% |
+
+The held-out comparison used the same 96 synthetic examples (matching evaluation-data fingerprints). BERT matched 82/96 scores and under-scored the remaining 14 by one point. The TF-IDF baseline was perfect on the artificial data.
+
+| Synthetic subgroup | N | BERT QWK | BERT MAE | BERT signed error |
+|---|---:|---:|---:|---:|
+| demo-A | 36 | 0.9794 | 0.1111 | -0.1111 |
+| demo-B | 30 | 0.9623 | 0.2000 | -0.2000 |
+| demo-C | 30 | 0.9710 | 0.1333 | -0.1333 |
+
+**Interpretation:** The fictional examples intentionally contain score-correlated patterns; these are software smoke-test results only, not evidence of real-world scoring performance or fairness. For all three groups the score-standardized signed error was zero, but common support existed only at score level 1. This does not establish subgroup fairness. See the [generated synthetic comparison](reports/synthetic_comparison.md) for both models' metrics.
+
+### Version 2: real-data experiment
+
+The [PERSUADE 2.0 experiment protocol](reports/V2_PERSUADE_EXPERIMENT.md) and local split-audit module (`aes/audit.py`) are now available. The audit has passed on synthetic data; the actual corpus has not yet been acquired, trained on, or evaluated.
 
 ## Research questions
 
@@ -84,7 +110,7 @@ python -m aes.predict --type baseline --model runs/demo-baseline/model.joblib --
 
 On Windows activate with `.venv\Scripts\activate`. Outputs are local and ignored by Git. The generated 480 essays are artificial and intentionally have rubric-correlated text patterns. Their apparent agreement is **not** evidence of accuracy on real essays, model fairness, human-rater agreement, or generalization.
 
-## Transformer smoke test (next milestone)
+## Transformer smoke test (training and evaluation completed)
 
 After the baseline succeeds, install and verify the optional transformer dependencies:
 
@@ -177,13 +203,16 @@ Dockerfile packages the baseline inference CLI, not a hosted production API or t
 ## Repository map
 
 - `aes/data.py`: corpus adapter, synthetic generation and grouped splits
+- `aes/audit.py`: Version 2 local split checks and reproducibility hashes
 - `aes/baseline.py`: conventional ML baseline
 - `aes/transformer.py`: BERT fine-tuning and checkpoint selection
 - `aes/metrics.py`: psychometric metrics and subgroup diagnostics
 - `aes/compare.py`: aggregate comparative Markdown report
 - `aes/predict.py`: local model inference
 - `tests/test_core.py`: deterministic metric and data validation tests
-- `reports/SMOKE_TEST.md`: actual synthetic baseline test record
+- `reports/SMOKE_TEST.md`: original baseline test record
+- `reports/synthetic_comparison.md`: verified Version 1 comparison
+- `reports/V2_PERSUADE_EXPERIMENT.md`: real-data execution protocol and release gates
 - `MODEL_CARD.md`: intended use, limits and release checklist
 - `.github/workflows/ci.yml`: example baseline smoke workflow (local tests executed; hosted CI pending; in a monorepo, workflows must be configured at the repository root to run)
 
@@ -193,7 +222,10 @@ Dockerfile packages the baseline inference CLI, not a hosted production API or t
 - [x] Data preparation, duplicate-safe split, baseline training and inference exercised on synthetic data
 - [x] All six unit tests passed
 - [x] PyTorch and Hugging Face Transformers installed and imported on macOS
-- [ ] Complete synthetic BERT smoke test and local transformer inference
+- [x] Complete synthetic BERT fine-tuning, validation and test evaluation
+- [x] Generate and commit synthetic comparative evaluation report
+- [ ] Verify separate saved-BERT inference CLI
+- [x] Prepare and test Version 2 audit module on synthetic data; document real-data protocol
 - [ ] Acquire PERSUADE 2.0, confirm real input fields, data provenance, and split coverage
 - [ ] Execute baseline and BERT fine-tuning on real data; evaluate the held-out test set
 - [ ] Add prompt-level, length/truncation, uncertainty and out-of-domain analysis
