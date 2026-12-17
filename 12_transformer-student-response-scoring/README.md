@@ -1,14 +1,14 @@
 # Transformer-Based Automated Student Response Scoring and Fairness Evaluation
 
-**Research portfolio project • Version 1: synthetic baseline and BERT training/evaluation validated on macOS; Version 2: real-data protocol started**
+**Research portfolio project • Version 1: synthetic baseline, BERT training/evaluation and saved-model inference validated on macOS; Version 2: real-data protocol started**
 
 An educational measurement research prototype comparing a conventional NLP baseline with a fine-tuned BERT encoder for predicting holistic writing scores (1–6). The central research question is whether a transformer can improve held-out human–machine agreement while maintaining acceptable error patterns across student subgroups.
 
-This repository is an AI-assisted starter for independent review, execution and extension. Do not present it as a completed experiment, independently authored work, or a validated scoring system. No CDE, clinical, or other confidential records are used.
+This repository is an AI-assisted starter for independent review, execution and extension. Version 1 is a completed synthetic smoke test; do not present it as a completed real-data experiment, independently authored work, or a validated scoring system. No CDE, clinical, or other confidential records are used.
 
-## Latest validated milestone — December 16, 2026
+## Latest validated milestone — December 17, 2026
 
-The AI-assisted research prototype was executed on a macOS Apple Silicon (arm64) development environment. Version 1 training, evaluation and comparison are complete on synthetic data; Version 2 real-data evaluation is pending.
+The AI-assisted research prototype was executed on a macOS Apple Silicon (arm64) development environment. Version 1 training, evaluation, comparison and standalone saved-model inference are complete on synthetic data; Version 2 real-data evaluation is pending.
 
 | Component | Verified result |
 |---|---|
@@ -18,11 +18,26 @@ The AI-assisted research prototype was executed on a macOS Apple Silicon (arm64)
 | Unit tests | 6/6 passed |
 | Synthetic data preparation | 480 examples; 288 training, 96 validation, 96 test |
 | Baseline training and evaluation | Completed |
-| Local inference | Completed; fictional example returned score 2 (raw output approximately 2.3554) |
+| Baseline local inference | Completed; fictional example returned score 2 (raw output approximately 2.3554) |
 | BERT fine-tuning | Completed: 1 epoch, batch size 4, max length 128; validation and test evaluation completed |
-| Saved BERT single-response inference | Pending separate CLI confirmation |
+| Saved BERT single-response inference | Verified; fictional example returned score 2 (raw output 1.9253547191619873) |
 | Held-out comparative report | Completed; matching evaluation-data fingerprint |
 | Real-data evaluation | Pending |
+
+### Verified saved-model inference (December 17, 2026)
+
+The saved fine-tuned BERT checkpoint was loaded in a separate CLI invocation on macOS using the same maximum length as training (128):
+
+```bash
+python -m aes.predict --type transformer --model runs/demo-bert/model \
+  --max-length 128 --text "A fictional response about school gardens."
+```
+
+```json
+{"research_demo_score": 2, "raw_model_output": 1.9253547191619873, "warning": "Research prototype; not for real grading or placement."}
+```
+
+This is a functional checkpoint-reload and inference check, not evidence that score 2 is a correct human rubric score.
 
 ### Synthetic baseline and BERT results
 
@@ -110,7 +125,7 @@ python -m aes.predict --type baseline --model runs/demo-baseline/model.joblib --
 
 On Windows activate with `.venv\Scripts\activate`. Outputs are local and ignored by Git. The generated 480 essays are artificial and intentionally have rubric-correlated text patterns. Their apparent agreement is **not** evidence of accuracy on real essays, model fairness, human-rater agreement, or generalization.
 
-## Transformer smoke test (training and evaluation completed)
+## Transformer smoke test (training, evaluation and saved-model inference completed)
 
 After the baseline succeeds, install and verify the optional transformer dependencies:
 
@@ -224,7 +239,7 @@ Dockerfile packages the baseline inference CLI, not a hosted production API or t
 - [x] PyTorch and Hugging Face Transformers installed and imported on macOS
 - [x] Complete synthetic BERT fine-tuning, validation and test evaluation
 - [x] Generate and commit synthetic comparative evaluation report
-- [ ] Verify separate saved-BERT inference CLI
+- [x] Verify separate saved-BERT inference CLI (December 17, 2026)
 - [x] Prepare and test Version 2 audit module on synthetic data; document real-data protocol
 - [ ] Acquire PERSUADE 2.0, confirm real input fields, data provenance, and split coverage
 - [ ] Execute baseline and BERT fine-tuning on real data; evaluate the held-out test set
