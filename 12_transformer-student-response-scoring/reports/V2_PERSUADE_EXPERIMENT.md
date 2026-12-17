@@ -1,6 +1,6 @@
 # Version 2 — PERSUADE 2.0 real-data experiment
 
-**Status: protocol and audit tooling prepared; corpus acquisition and real-data execution pending.** Version 1 verified the synthetic baseline and BERT training workflow. The [synthetic comparison](synthetic_comparison.md) is not real student performance.
+**Status: training corpus acquired, dataset splits audited, real-data TF-IDF baseline evaluated. BERT evaluation pending.** See [real-data baseline results](V2_BASELINE_RESULTS.md). Version 1 verified the synthetic baseline and BERT training workflow. The [synthetic comparison](synthetic_comparison.md) is not real student performance.
 
 ## 1. Acquire and document the data
 
@@ -48,14 +48,15 @@ python -m aes.compare --baseline runs/persuade-v2-baseline/test/metrics.json \
   --out runs/persuade-v2-comparison.md
 ```
 
-Existing transformer training uses CUDA or CPU; large real-data runs are best on a controlled NVIDIA GPU environment, not an overnight unestimated Mac CPU run. If using hosted compute, ensure the dataset terms and privacy conditions permit transfer and keep access restricted. Use a private local or approved environment for student text.
+Transformer training now accepts `--device auto|cuda|mps|cpu` and `--log-every`; Apple MPS availability has been confirmed on the user's Mac, but the new MPS training path has not been executed there yet. Run a synthetic MPS smoke test first and estimate runtime from batch progress. A controlled NVIDIA GPU is an alternative. If using hosted compute, ensure the dataset terms and privacy conditions permit transfer and keep access restricted. Use a private local or approved environment for student text.
 
 ## 4. Release gates
 
-- [ ] Actual training CSV and schema confirmed; provenance recorded.
-- [ ] Internal splits created and audit passed; coverage inspected and study plan frozen.
-- [ ] Real baseline and BERT runs completed; matching test fingerprints verified.
+- [x] Actual training CSV and schema confirmed; source hash and environment recorded.
+- [x] Internal splits created and audit passed; all six score levels and 15 prompts present in each partition.
+- [x] Real baseline run completed; aggregate results recorded.
+- [ ] Real BERT run completed; matching test fingerprints verified.
 - [ ] Aggregate results, limitations, privacy review and reproducibility documented.
 - [ ] Optional independent official test replication only after internal analysis finalized.
 
-No real-data scores are available yet. The audit module was exercised on the fictional Version 1 dataset only.
+Baseline test results are available; BERT and the real-data comparison remain pending. The audit passed on both synthetic and real data.
