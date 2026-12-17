@@ -1,0 +1,13 @@
+question,expected_source_keyword,recall_at_k,precision_at_k,reciprocal_rank,hit_at_1,hit_at_3,groundedness_proxy,citation_present,top_sources,answer
+What is the project question?,personal_ai_assistant_overview,1.0,0.3333333333333333,0.5,0.0,1.0,0.7857142857142857,0.0,"privacy_policy_notes.txt, personal_ai_assistant_overview.txt, rag_evaluation_notes.txt",The project question is: Can a local RAG assistant answer questions from private documents without sending data to paid cloud APIs? [Source: personal_ai_assistant_overview.txt | Chunk: 0 | Score: 0.138]
+What tools does the local RAG system use?,personal_ai_assistant_overview,1.0,0.3333333333333333,0.3333333333333333,0.0,1.0,0.8823529411764706,0.0,"privacy_policy_notes.txt, rag_evaluation_notes.txt, personal_ai_assistant_overview.txt","The local RAG system uses the following tools:
+
+* Sentence-transformers for local embeddings
+* FAISS for vector search
+* Ollama for local LLM generation"
+How can retrieval quality be evaluated?,rag_evaluation_notes,1.0,0.3333333333333333,1.0,1.0,1.0,0.68,0.0,"rag_evaluation_notes.txt, personal_ai_assistant_overview.txt, privacy_policy_notes.txt","According to the context, retrieval quality can be evaluated by checking whether the top retrieved chunks contain the expected answer [Source: rag_evaluation_notes.txt | Chunk: 0 | Score: 0.697]."
+Why is the system private?,privacy_policy_notes,1.0,0.3333333333333333,1.0,1.0,1.0,0.6470588235294118,1.0,"privacy_policy_notes.txt, personal_ai_assistant_overview.txt, rag_evaluation_notes.txt","The system is private because documents are loaded from the local file system, the vector database is saved locally, and the LLM is served locally through Ollama. [Source: privacy_policy_notes.txt | Chunk: 0]
+
+This design allows the model to run locally without sending data to paid cloud APIs, addressing the project question. [Source: personal_ai_assistant_overview.txt | Chunk: 0]
+
+Note: There is no explicit citation for the statement ""the system is private"" in the provided context."

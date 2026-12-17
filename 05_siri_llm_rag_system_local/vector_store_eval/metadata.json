@@ -1,0 +1,26 @@
+{
+  "embedding_model": "all-MiniLM-L6-v2",
+  "chunks": [
+    {
+      "chunk_id": "personal_ai_assistant_overview.txt::chunk_0",
+      "source": "data/sample_documents/personal_ai_assistant_overview.txt",
+      "filename": "personal_ai_assistant_overview.txt",
+      "chunk_index": 0,
+      "text": "Personal AI Assistant RAG System\n\nThis project demonstrates a local retrieval augmented generation assistant.\nThe assistant can search private documents, retrieve relevant passages, and answer questions with citations.\n\nProject question:\nCan a local RAG assistant answer questions from private documents without sending data to paid cloud APIs?\n\nThe system uses local embeddings with sentence-transformers, FAISS for vector search, and Ollama for local LLM generation.\nBecause the model runs locally, documents do not need to be sent to subscription APIs."
+    },
+    {
+      "chunk_id": "privacy_policy_notes.txt::chunk_0",
+      "source": "data/sample_documents/privacy_policy_notes.txt",
+      "filename": "privacy_policy_notes.txt",
+      "chunk_index": 0,
+      "text": "Privacy Notes\n\nThis local RAG assistant is designed for private document search.\nDocuments are loaded from the local file system.\nThe vector database is saved locally.\nThe LLM is served locally through Ollama.\n\nThis is useful for personal notes, class materials, project documentation, resume drafts, policy files, and research notes.\nUsers should still avoid putting sensitive personal information into public repositories."
+    },
+    {
+      "chunk_id": "rag_evaluation_notes.txt::chunk_0",
+      "source": "data/sample_documents/rag_evaluation_notes.txt",
+      "filename": "rag_evaluation_notes.txt",
+      "chunk_index": 0,
+      "text": "RAG Evaluation Notes\n\nRetrieval quality can be evaluated by checking whether the top retrieved chunks contain the expected answer.\nUseful metrics include hit rate, top-k retrieval accuracy, and source coverage.\nFor a portfolio project, it is helpful to include a small evaluation set with questions and expected keywords."
+    }
+  ]
+}
