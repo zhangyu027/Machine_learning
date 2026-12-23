@@ -1,28 +1,28 @@
 # Transformer-Based Automated Student Response Scoring and Fairness Evaluation
 
-**Research portfolio project • Version 1: synthetic baseline, BERT training/evaluation and saved-model inference validated on macOS; Version 2: real-data baseline evaluated; BERT pending**
+**Research portfolio project • Version 1: synthetic baseline, BERT training/evaluation and saved-model inference validated on macOS; Version 2: real-data baseline and BERT evaluated on matching internal test data**
 
 An educational measurement research prototype comparing a conventional NLP baseline with a fine-tuned BERT encoder for predicting holistic writing scores (1–6). The central research question is whether a transformer can improve held-out human–machine agreement while maintaining acceptable error patterns across student subgroups.
 
 This repository is an AI-assisted starter for independent review, execution and extension. Version 1 is a completed synthetic smoke test; do not present it as a completed real-data experiment, independently authored work, or a validated scoring system. No CDE, clinical, or other confidential records are used.
 
-## Latest validated milestone — December 17, 2026
+## Latest validated milestone — December 22, 2026
 
-The AI-assisted research prototype was executed on a macOS Apple Silicon (arm64) development environment. Version 1 training, evaluation, comparison and standalone saved-model inference are complete on synthetic data; Version 2 real-data baseline evaluation is complete; BERT evaluation is pending.
+The AI-assisted research prototype was executed on a macOS Apple Silicon (arm64) development environment. Version 1 training, evaluation, comparison and standalone saved-model inference are complete on synthetic data. Version 2 real-data baseline and BERT fine-tuning, checkpoint selection, held-out evaluation and descriptive ELL subgroup comparison are complete based on the recorded local run. A separate Version 2 saved-model CLI inference check is pending.
 
 | Component | Verified result |
 |---|---|
 | Conda environment | `student_scoring` — Python 3.11.18 |
-| Core dependencies | NumPy 2.4.6, pandas 2.3.3, scikit-learn 1.9.1, Joblib 1.6.0 |
-| Transformer dependencies | PyTorch 2.15.0 and Hugging Face Transformers 4.57.6 imported successfully |
+| Core dependencies (Version 1 recorded environment) | NumPy 2.4.6, pandas 2.3.3, scikit-learn 1.9.1, Joblib 1.6.0 |
+| Transformer dependencies | Version 1: PyTorch 2.15.0, Transformers 4.57.6; Version 2: PyTorch 2.16.0, MPS available; current package freeze recorded locally |
 | Unit tests | 6/6 passed |
 | Synthetic data preparation | 480 examples; 288 training, 96 validation, 96 test |
 | Baseline training and evaluation | Completed |
 | Baseline local inference | Completed; fictional example returned score 2 (raw output approximately 2.3554) |
-| BERT fine-tuning | Completed: 1 epoch, batch size 4, max length 128; validation and test evaluation completed |
-| Saved BERT single-response inference | Verified; fictional example returned score 2 (raw output 1.9253547191619873) |
+| Version 1 BERT fine-tuning | Completed: 1 epoch, batch size 4, max length 128; validation and test evaluation completed |
+| Version 1 saved BERT single-response inference | Verified; fictional example returned score 2 (raw output 1.9253547191619873) |
 | Held-out comparative report | Completed; matching evaluation-data fingerprint |
-| Real-data evaluation | TF-IDF baseline completed on 3,119 held-out essays; BERT pending |
+| Version 2 real-data evaluation | BERT test QWK 0.8347 vs. TF-IDF 0.7430; matching evaluation fingerprint; standalone Version 2 inference pending |
 
 ### Verified saved-model inference (December 17, 2026)
 
@@ -73,7 +73,29 @@ The held-out comparison used the same 96 synthetic examples (matching evaluation
 
 ### Version 2: real-data experiment
 
-The [PERSUADE 2.0 experiment protocol](reports/V2_PERSUADE_EXPERIMENT.md) and local split-audit module (`aes/audit.py`) are now available. The PERSUADE 2.0 training release has been processed into 15,593 unique essays (9,355 training; 3,119 validation; 3,119 internal test). The split audit passed and the real-data TF-IDF baseline achieved held-out QWK 0.7430, MAE 0.4764 and adjacent agreement 98.04%. ELL subgroup diagnostics and limitations are detailed in the [Version 2 baseline results](reports/V2_BASELINE_RESULTS.md). Real-data BERT training and comparison remain pending.
+The [PERSUADE 2.0 experiment protocol](reports/V2_PERSUADE_EXPERIMENT.md) and local split-audit module (`aes/audit.py`) are now available. The PERSUADE 2.0 training release has been processed into 15,593 unique essays (9,355 training; 3,119 validation; 3,119 internal test). The split audit passed and the real-data TF-IDF baseline achieved held-out QWK 0.7430, MAE 0.4764 and adjacent agreement 98.04%. ELL subgroup diagnostics and limitations are detailed in the [Version 2 baseline results](reports/V2_BASELINE_RESULTS.md). On December 22, 2026, BERT completed three epochs on Apple Silicon MPS (9,355 training essays), with checkpoint selection by validation QWK. The real-data comparison confirmed an identical evaluation-data fingerprint for both models.
+
+| Internal test metric (N=3,119) | TF-IDF + Ridge | BERT |
+|---|---:|---:|
+| QWK | 0.7430 | 0.8347 |
+| MAE | 0.4764 | 0.3915 |
+| Exact agreement | 54.31% | 62.58% |
+| Adjacent agreement | 98.04% | 98.36% |
+| Mean signed error | +0.0410 | +0.0991 |
+| Under-scoring rate | 21.06% | 14.40% |
+| Over-scoring rate | 24.62% | 23.02% |
+
+QWK increased by 0.0916 (12.3% relative), and MAE fell by 17.8%. Exact agreement increased by 8.27 percentage points. The BERT checkpoint selected at epoch 3 achieved validation QWK 0.8206.
+
+| ELL status | N | Baseline QWK | BERT QWK | Baseline MAE | BERT MAE |
+|---|---:|---:|---:|---:|---:|
+| No | 2,682 | 0.7447 | 0.8319 | 0.4720 | 0.3952 |
+| Yes | 278 | 0.6470 | 0.7976 | 0.5324 | 0.3489 |
+| Unknown | 159 | 0.6704 | 0.7871 | 0.4528 | 0.4025 |
+
+The observed non-ELL/ELL QWK gap narrowed from 0.0977 to 0.0343 (~64.9%), but this is not a fairness certification. Overall mean signed error became more positive. Across common human scores 2–5, BERT score-standardized signed error was +0.0878 for non-ELL, -0.0827 for ELL and +0.1981 for unknown status; score-conditional differences warrant further study. Unknown represents missing metadata.
+
+See the [Version 2 BERT results](reports/V2_BERT_RESULTS.md) for the full training trajectory, confusion-matrix summary, subgroup results, provenance and limitations. Results were transcribed from the locally reported console and generated metrics/comparison, not independently rerun here. The matching test fingerprint does not verify training provenance, pinned upstream revision or writer-level independence. These are internal held-out results, not the official published test benchmark. Separate Version 2 saved-model inference remains pending; no model weights or student-level data are distributed. The baseline report and original experiment protocol document earlier milestones; the new BERT report supersedes their historical pending-status statements.
 
 ## Research questions
 
@@ -103,12 +125,13 @@ flowchart TD
 
 Python 3.10–3.12; Python 3.11 is recommended. Python 3.13 is not supported by the current package configuration. Run the following from the project directory (`12_transformer-student-response-scoring` within the Machine_learning repository).
 
-For macOS with Anaconda, use the following tested setup (if a separate virtual environment is active, deactivate it first):
+For macOS with Anaconda, use the following tested setup. If a separate virtual environment (`.venv`) is active, run `deactivate` first. Create the Conda environment only once; on subsequent sessions activate the existing one. Confirm `python --version` reports Python 3.11 and `which python` points to that Conda environment.
 
 ```bash
-conda create -n student_scoring python=3.11 -y
+conda create -n student_scoring python=3.11 -y  # first-time setup only
 conda activate student_scoring
 python --version
+which python
 python -m pip install -e .
 ```
 
@@ -141,7 +164,7 @@ python -m aes.transformer --data data/demo --out runs/demo-bert \
   --model google-bert/bert-base-uncased --epochs 1 --batch-size 4 --max-length 128
 ```
 
-The first run downloads pretrained model weights. The training script now supports `--device auto|cuda|mps|cpu` and batch progress via `--log-every`. Auto prefers CUDA, then MPS, then CPU. Apple MPS support has passed syntax compilation only; run a synthetic smoke test on the Mac before real-data training. CPU training may take time. Successful completion should produce a saved checkpoint, training history, run configuration, validation metrics and test metrics in `runs/demo-bert/`.
+The first run downloads pretrained model weights. The training script now supports `--device auto|cuda|mps|cpu` and batch progress via `--log-every`. Auto prefers CUDA, then MPS, then CPU. Apple MPS was used successfully for the recorded Version 2 real-data training and evaluation; run a synthetic smoke test before starting a new real-data run on a different setup. CPU training may take time. Successful completion should produce a saved checkpoint, training history, run configuration, validation metrics and test metrics in `runs/demo-bert/`.
 
 Only once the training run finishes successfully, run:
 
@@ -164,25 +187,28 @@ Do not commit essays, raw demographic metadata, per-student data, or model files
 python -c "import pandas as pd; print(pd.read_csv('data/raw/persuade.csv', nrows=0).columns.tolist())"
 ```
 
-Then specify the exact subgroup column name from your release (for example a documented demographic or grade-level field). Use `--writer-col` only if a real stable writer ID is available. Change other names if needed:
+The confirmed Version 2 subgroup column is `ell_status`. Use `--writer-col` only if a real stable writer ID is available. Change other names if needed. The commands below are for a new run; do not overwrite existing experiment artifacts:
 
 ```bash
-python -m aes.data --input data/raw/persuade.csv --out data/persuade \
+python -m aes.data --input data/raw/persuade.csv --out data/persuade-v2-repro \
   --id-col essay_id --text-col full_text --score-col holistic_essay_score \
-  --prompt-col prompt_name --group-col REPLACE_WITH_ACTUAL_COLUMN
+  --prompt-col prompt_name --group-col ell_status --seed 42
 ```
 
 The adapter validates the 1–6 rubric, rejects conflicting essay-level labels/metadata, collapses discourse-element duplicates, and groups identical normalized text plus known writer identities before splitting. The train/validation/test target proportions are 60/20/20 by groups, not exact row counts. Inspect partition distributions before training. Random within-corpus evaluation does not establish generalization to unseen prompts, ages, schools, or tests. If writer identifiers are absent, writer-level leakage cannot be ruled out. Avoid reporting the published benchmark as replicated: these are internal splits.
 
 ## Train and compare
 
+The Version 2 experiment used the `data/persuade-v2` and `runs/persuade-v2-*` paths. The example below uses the newly prepared `data/persuade-v2-repro` split and separate output paths to avoid overwriting the original experiment. Confirm the complete run configuration locally before reproduction; choose unused output paths.
+
 ```bash
 python -m pip install -e '.[transformer]'
-python -m aes.baseline --data data/persuade --out runs/baseline
-python -m aes.transformer --data data/persuade --out runs/bert \
-  --model google-bert/bert-base-uncased --epochs 3 --batch-size 8 --max-length 512
-python -m aes.compare --baseline runs/baseline/test/metrics.json \
-  --transformer runs/bert/test/metrics.json --out reports/real_comparison.md
+python -m aes.baseline --data data/persuade-v2-repro --out runs/persuade-v2-repro-baseline
+python -m aes.transformer --data data/persuade-v2-repro --out runs/persuade-v2-repro-bert \
+  --model google-bert/bert-base-uncased --epochs 3 --batch-size 4 \
+  --max-length 512 --device mps --log-every 100
+python -m aes.compare --baseline runs/persuade-v2-repro-baseline/test/metrics.json \
+  --transformer runs/persuade-v2-repro-bert/test/metrics.json --out reports/real_comparison_repro.md
 ```
 
 A GPU is recommended; use a smaller batch for limited memory. The transformer must download model files on its first run. For a reproducible experiment, pin the upstream Hugging Face revision with `--revision COMMIT_HASH` (not the default moving main branch), record package versions (`pip freeze > runs/environment.txt`), record the exact dataset release and file SHA-256, and retain the split manifest locally. The model is not guaranteed bitwise deterministic on GPU. Record the fraction of essays truncated at 512 tokens and evaluate length-dependent error; a longer or chunked encoder is a future comparison.
@@ -205,15 +231,15 @@ Small groups (default N<30) are suppressed in aggregate reports; increase this t
 ## Local inference / deployable container
 
 ```bash
-python -m aes.predict --type transformer --model runs/bert/model \
+python -m aes.predict --type transformer --model runs/persuade-v2-bert/model \
   --max-length 512 --text "A fictional response written solely for the demonstration."
 # Baseline container (trusted artifacts only)
 docker build -t essay-scoring-demo .
-docker run --rm -v "$PWD/runs/baseline:/model:ro" essay-scoring-demo \
+docker run --rm -v "$PWD/runs/persuade-v2-baseline:/model:ro" essay-scoring-demo \
   --type baseline --model /model/model.joblib --text "A fictional response."
 ```
 
-Dockerfile packages the baseline inference CLI, not a hosted production API or transformer GPU service. Use the same max length as training. Never load untrusted joblib files. Human review is required for any real scoring use. No external API or logging of student text is configured.
+The standalone Version 2 inference command above is a pending verification, not a reported result. Dockerfile packages the baseline inference CLI, not a hosted production API or transformer GPU service. Use the same max length as training. Never load untrusted joblib files. Human review is required for any real scoring use. No external API or logging of student text is configured.
 
 ## Repository map
 
@@ -227,7 +253,9 @@ Dockerfile packages the baseline inference CLI, not a hosted production API or t
 - `tests/test_core.py`: deterministic metric and data validation tests
 - `reports/SMOKE_TEST.md`: original baseline test record
 - `reports/synthetic_comparison.md`: verified Version 1 comparison
-- `reports/V2_PERSUADE_EXPERIMENT.md`: real-data execution protocol and release gates
+- `reports/V2_PERSUADE_EXPERIMENT.md`: original real-data execution protocol and release gates (historical status)
+- `reports/V2_BASELINE_RESULTS.md`: Version 2 baseline results
+- `reports/V2_BERT_RESULTS.md`: Version 2 BERT and comparative evaluation results
 - `MODEL_CARD.md`: intended use, limits and release checklist
 - `.github/workflows/ci.yml`: example baseline smoke workflow (local tests executed; hosted CI pending; in a monorepo, workflows must be configured at the repository root to run)
 
@@ -243,7 +271,10 @@ Dockerfile packages the baseline inference CLI, not a hosted production API or t
 - [x] Prepare and test Version 2 audit module on synthetic data; document real-data protocol
 - [x] Acquire PERSUADE 2.0 training release, confirm real input fields, data provenance, and split coverage
 - [x] Execute real-data baseline and evaluate the internal test split
-- [ ] Validate Apple MPS support locally, execute real-data BERT fine-tuning and compare models on the same test data
+- [x] Execute real-data BERT fine-tuning on Apple MPS, select checkpoint by validation QWK and verify matched test fingerprint
+- [x] Document aggregate comparative and ELL subgroup results
+- [ ] Verify standalone Version 2 saved-model inference
+- [ ] Verify complete local run configuration, upstream model revision/pinning and training provenance; independently reproduce if needed
 - [ ] Add prompt-level, length/truncation, uncertainty and out-of-domain analysis
 - [ ] Review aggregate results for privacy and reproducibility before publishing
 - [ ] Independently explain architecture, training, QWK, label reliability, and subgroup error interpretation
