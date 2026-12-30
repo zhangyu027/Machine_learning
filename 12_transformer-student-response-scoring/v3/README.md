@@ -1,6 +1,6 @@
 # V3 | ETS-informed psychometric validation
 
-**Status: implementation and synthetic unit tests complete; real-data validation pending.**  
+**Status: implementation, synthetic unit tests, and empirical internal and screened separate-release evaluation complete (December 30, 2026).**  
 This is a research extension of the completed V2 BERT experiment, not an ETS product, e-rater replication, or operational scoring certification.
 
 ## Versions
@@ -9,7 +9,7 @@ This is a research extension of the completed V2 BERT experiment, not an ETS pro
 |---|---|---|
 | V1 | Synthetic pipeline smoke test | Artificial rubric-correlated essays; software verification only |
 | V2 | TF-IDF + Ridge vs. fine-tuned BERT | Real PERSUADE 2.0 held-out internal test; n=3,119 |
-| V3 | ETS-informed psychometric validation | Frozen checkpoint replication, uncertainty, linguistic baseline, subgroup diagnostics, independent-release evaluation; execution pending |
+| V3 | ETS-informed psychometric validation | Frozen checkpoint replication, uncertainty, linguistic baseline, subgroup diagnostics, screened separate-release evaluation; complete |
 
 V1's perfect scores were a consequence of a deliberately easy synthetic construction; they are **not** performance on student writing. V3 does not reuse synthetic scores as research evidence.
 
@@ -24,6 +24,10 @@ V1's perfect scores were a consequence of a deliberately easy synthetic construc
 | Mean signed error (prediction − human) | +0.0410 | +0.0991 |
 
 These are historical V2 user-supplied run logs, not new V3 outcomes. The two internal test metrics files share fingerprint `8f6e0cefe67c47e983ad39610a63c257f4fcd061c4e1f12ec0ee00269345821a`. V2 used 9,355 training, 3,119 validation and 3,119 internal test essays. BERT reduced error but exhibited greater aggregate overprediction. Its ELL Yes/No QWK was 0.7976/0.8319; score-standardized residuals were −0.0827/+0.0878. The Unknown category's score-standardized residual was +0.1981 (n=159). These are descriptive, not proof of fairness. Matching evaluation data does not establish identical training provenance.
+
+## Empirical results
+
+See the [completed V3 research report](../reports/V3_PSYCHOMETRIC_RESULTS.md). BERT internal QWK 0.8347; separate-release QWK 0.8294 (95% CI [0.8237, 0.8358]), MAE 0.3923, exact agreement 62.88%, adjacent agreement 97.97%. The screened subset retains 10,400 of 10,402 essays; two overlap records were removed before scoring. External conditional ELL residual gap −0.2620; mean signed error +0.0875; truncation rate 33.82%. These are research findings, not certification. The reports replicate all internal metrics and local artifact hashes across both runs.
 
 ## What's implemented in V3?
 
@@ -55,14 +59,14 @@ python -m v3.validate \
   --device mps
 ```
 
-After this passes, run the unchanged models against the official PERSUADE 2.0 test CSV, if you have verified its release provenance and usage terms:
+After this passes, follow the [external screening protocol](EXTERNAL_SCREENING.md) to reproduce the screened subset. The raw file failed the overlap check; do not bypass that safeguard. Run the unchanged models against the derived local file after verifying release provenance and usage terms:
 
 ```bash
 python -m v3.validate \
   --data data/persuade-v2 \
   --baseline-run runs/persuade-v2-baseline \
   --bert-run runs/persuade-v2-bert \
-  --external data/raw/persuade_corpus_2.0_test.csv \
+  --external data/raw/persuade_corpus_2.0_test_no_overlap.csv \
   --out runs/persuade-v3-external \
   --device mps
 ```
@@ -71,6 +75,6 @@ The external CSV must contain essay_id, full_text, holistic_essay_score, prompt_
 
 ## Validation boundary
 
-The official separate test release tests generalization within PERSUADE, not transfer to ETS, TOEFL, or another assessment. No real V3 scores have yet been obtained. No separate human rater scores, independent outcome measures, rubric expert reviews, or dependable writer identifiers were supplied. Near-duplicate text and unknown shared writers can still escape overlap checks. The bootstrap intervals are conditional on fitted models and on the available grouping; they omit training variability and are not formal fairness or deployment decisions. No automated student placement, grading or high-stakes use is supported.
+The screened separate test release tests generalization within PERSUADE, not transfer to ETS, TOEFL, or another assessment. Real V3 aggregate results have been reviewed from two local reports, not independently rerun from raw data or weights. No separate human rater scores, independent outcome measures, rubric expert reviews, or dependable writer identifiers were supplied. Near-duplicate text and unknown shared writers can still escape overlap checks. The bootstrap intervals are conditional on fitted models and on the available grouping; they omit training variability and are not formal fairness or deployment decisions. No automated student placement, grading or high-stakes use is supported.
 
-See [validation protocol](VALIDATION_PROTOCOL.md), [literature review](LITERATURE_REVIEW.md), and [results template](RESULTS_TEMPLATE.md).
+See [validation protocol](VALIDATION_PROTOCOL.md), [literature review](LITERATURE_REVIEW.md), [results template](RESULTS_TEMPLATE.md) (historical template), and [interview package](INTERVIEW_PACKAGE.md).

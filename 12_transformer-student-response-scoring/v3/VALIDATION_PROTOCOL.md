@@ -30,4 +30,4 @@
 - Fairness evaluation with supporting cell sizes, uncertainty, score-level controls, intersectional and accessibility review; examine differential prediction with a justified reference criterion. ELL disparity alone is not formal DIF. Item-level IRT/DIF cannot be identified from a single holistic essay score per student.
 - Consequential validity, human escalation, appeals, privacy governance, monitoring, adversarial/off-topic response handling, and evaluation against the intended use. ETS publications do not establish universal thresholds or endorsement of this project.
 
-V3 is currently an implemented research protocol awaiting real-data execution, not completed psychometric validation.
+**Execution update (December 30, 2026):** the computational evaluation is complete. The original protocol is preserved above; the overlap gate stopped the unmodified external release. The documented screening removed two overlapping records without inspecting outcomes and evaluated the remaining 10,400 essays. See [screening record](EXTERNAL_SCREENING.md) and [empirical results](../reports/V3_PSYCHOMETRIC_RESULTS.md). This is not operational psychometric validation.

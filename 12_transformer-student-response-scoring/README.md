@@ -1,12 +1,14 @@
 # Transformer-Based Automated Student Response Scoring and Fairness Evaluation
 
-**Research portfolio project • Version 1: synthetic baseline, BERT training/evaluation and saved-model inference validated on macOS; Version 2: real-data baseline and BERT evaluated on matching internal test data**
+**Research portfolio project • Version 1: synthetic baseline, BERT training/evaluation and saved-model inference validated on macOS; Version 2: real-data baseline and BERT evaluated on matching internal test data; Version 3: empirical psychometric evaluation complete**
 
 An educational measurement research prototype comparing a conventional NLP baseline with a fine-tuned BERT encoder for predicting holistic writing scores (1–6). The central research question is whether a transformer can improve held-out human–machine agreement while maintaining acceptable error patterns across student subgroups.
 
 This repository is an AI-assisted starter for independent review, execution and extension. Version 1 is a completed synthetic smoke test; do not present it as a completed real-data experiment, independently authored work, or a validated scoring system. No CDE, clinical, or other confidential records are used.
 
-## Latest validated milestone — December 22, 2026
+## Latest validated milestone — December 30, 2026
+
+Version 3 completed locally; see the empirical results section below. The December 22 V2 milestone is preserved for historical context.
 
 The AI-assisted research prototype was executed on a macOS Apple Silicon (arm64) development environment. Version 1 training, evaluation, comparison and standalone saved-model inference are complete on synthetic data. Version 2 real-data baseline and BERT fine-tuning, checkpoint selection, held-out evaluation and descriptive ELL subgroup comparison are complete based on the recorded local run. A separate Version 2 saved-model CLI inference check is pending.
 
@@ -97,6 +99,20 @@ The observed non-ELL/ELL QWK gap narrowed from 0.0977 to 0.0343 (~64.9%), but th
 
 See the [Version 2 BERT results](reports/V2_BERT_RESULTS.md) for the full training trajectory, confusion-matrix summary, subgroup results, provenance and limitations. Results were transcribed from the locally reported console and generated metrics/comparison, not independently rerun here. The matching test fingerprint does not verify training provenance, pinned upstream revision or writer-level independence. These are internal held-out results, not the official published test benchmark. Separate Version 2 saved-model inference remains pending; no model weights or student-level data are distributed. The baseline report and original experiment protocol document earlier milestones; the new BERT report supersedes their historical pending-status statements.
 
+### Version 3: completed ETS-informed psychometric evaluation (December 30, 2026)
+
+Frozen V2 checkpoints reproduced all five internal metrics and the original evaluation fingerprint. The separate PERSUADE 2.0 test release was screened before scoring: two of 10,402 normalized essays were excluded because of a training ID collision and an internal-test exact-text match. The 10,400 retained essays passed the local overlap recheck. This is a screened separate-release subset, not the unmodified official benchmark.
+
+| Model | Internal QWK (N=3,119) | Separate-release QWK (N=10,400) | Separate-release MAE |
+|---|---:|---:|---:|
+| TF-IDF + Ridge | 0.7430 | 0.7330 | 0.4817 |
+| Linguistic Ridge | 0.7563 | 0.7497 | 0.4777 |
+| BERT | 0.8347 | 0.8294 | 0.3923 |
+
+External BERT QWK 95% CI [0.8237, 0.8358]; paired QWK gain over TF-IDF +0.0964 [0.0890, 0.1042], MAE reduction 18.56%. ELL Yes QWK 0.7566 vs 0.6120 for TF-IDF, but the prompt/score-conditional Yes−No residual gap is −0.2620 across 22 supported cells (descriptive, not formal DIF). BERT over-scores by +0.0875 on average; 33.82% of external essays exceed 512 tokens, with larger errors in the truncated stratum. No causal attribution, fairness certification or operational scoring claim.
+
+See [V3 empirical results](reports/V3_PSYCHOMETRIC_RESULTS.md), [V3 workflow](v3/README.md), [external screening](v3/EXTERNAL_SCREENING.md), [literature review](v3/LITERATURE_REVIEW.md), and [interview package](v3/INTERVIEW_PACKAGE.md). Both author-supplied JSON reports matched on all internal results and local split/checkpoint hashes. The underlying raw files and historical training provenance were not independently authenticated. Frozen batch inference is verified by report parity; standalone single-response `aes.predict` remains a distinct pending check. Keep raw data and model weights local.
+
 ## Research questions
 
 1. Does BERT outperform TF-IDF + Ridge on quadratic weighted kappa (QWK) and mean absolute error (MAE)?
@@ -179,7 +195,7 @@ Keep the synthetic comparison labeled as a smoke test. It is not a real-data ben
 
 ## Real dataset: PERSUADE 2.0
 
-Use the official [PERSUADE 2.0 repository](https://github.com/scrosseye/persuade_corpus_2.0) to download the corpus under CC BY 4.0. The authors provide essays and human-assigned holistic scores alongside writer characteristics. Read the [research article](https://doi.org/10.1016/j.asw.2024.100865) and dataset documentation before interpreting demographic fields. Use the official training release for an internal held-out experiment; leave the published test release untouched for potential future replication.
+Use the official [PERSUADE 2.0 repository](https://github.com/scrosseye/persuade_corpus_2.0) to download the corpus under CC BY 4.0. The authors provide essays and human-assigned holistic scores alongside writer characteristics. Read the [research article](https://doi.org/10.1016/j.asw.2024.100865) and dataset documentation before interpreting demographic fields. Use the official training release for an internal held-out experiment; retain the published test release separately; V3 screened the release for overlap and evaluated the retained subset without retraining.
 
 Do not commit essays, raw demographic metadata, per-student data, or model files. Store the CSV locally in `data/raw/`. Inspect the header first because column names can differ across releases:
 
@@ -226,7 +242,7 @@ Both models must use the identical prepared split directory. Evaluate test only 
 | Under-/over-scoring | Fraction of predictions below/above human scores. |
 | Score-standardized signed error | Equal-weight within-human-score residual for score levels supported by every reported subgroup (at least five observations per cell); reduces confounding from differing score distributions, but does not establish causal fairness. |
 
-Small groups (default N<30) are suppressed in aggregate reports; increase this threshold for actual disclosure review. Reports include a fixed-label confusion matrix and group metrics. Small groups' labels are still visible in local reports: do not publish them without privacy review. Human-assigned scores are reference labels, not infallible truth. Subgroup agreement depends on score distributions, prompt mix, missing demographic data, label reliability, and sampling; compare residuals and MAE alongside QWK. A zero mean signed error can mask large opposite-direction errors. No inference of statistical significance, formal DIF, or fairness certification is made. Add confidence intervals with appropriate clustered bootstrap, prompt-conditional analyses, and rater-reliability evidence before any consequential use.
+Small groups (default N<30) are suppressed in aggregate reports; increase this threshold for actual disclosure review. Reports include a fixed-label confusion matrix and group metrics. Small groups' labels are still visible in local reports: do not publish them without privacy review. Human-assigned scores are reference labels, not infallible truth. Subgroup agreement depends on score distributions, prompt mix, missing demographic data, label reliability, and sampling; compare residuals and MAE alongside QWK. A zero mean signed error can mask large opposite-direction errors. V2 comparisons were descriptive. V3 adds conditional paired bootstrap intervals and prompt-conditional analyses, but does not establish formal DIF or fairness certification. Human-rater reliability and wider validity evidence remain necessary before any consequential use.
 
 ## Local inference / deployable container
 
@@ -275,8 +291,9 @@ The standalone Version 2 inference command above is a pending verification, not 
 - [x] Document aggregate comparative and ELL subgroup results
 - [ ] Verify standalone Version 2 saved-model inference
 - [ ] Verify complete local run configuration, upstream model revision/pinning and training provenance; independently reproduce if needed
-- [ ] Add prompt-level, length/truncation, uncertainty and out-of-domain analysis
-- [ ] Review aggregate results for privacy and reproducibility before publishing
+- [x] V3 prompt, length/truncation, paired bootstrap and screened separate-release analysis
+- [ ] Independent out-of-domain assessment and writer-level evaluation
+- [x] Review supplied V3 aggregate results and fingerprint/checkpoint consistency for documentation; no raw essays or weights published
 - [ ] Independently explain architecture, training, QWK, label reliability, and subgroup error interpretation
 
 ## Reference
