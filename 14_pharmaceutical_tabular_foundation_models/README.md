@@ -1,0 +1,121 @@
+# Project 14 — Pharmaceutical Tabular Foundation Models
+
+**V1 | Research implementation ready; real-data and checkpoint benchmarks pending.**
+
+Research question: can pretrained tabular foundation models improve small-data molecular-property classification under scaffold-separated validation? This is a personal, research-only portfolio project, not clinical decision support, a regulatory safety claim, or a commercial model.
+
+## Real source and industry context
+
+- Therapeutics Data Commons (TDC) hERG Wang dataset: 648 labeled molecular records, binary classification (1 blocker, 0 non-blocker), originally reported in Wang et al. (2016). [Dataset description and CC BY 4.0 license](https://pytdc.arcell.ai/datasets/tox/hERG), [Harvard Dataverse DOI](https://doi.org/10.7910/DVN/21LKWG).
+- Direct public [Dataverse file API](https://dataverse.harvard.edu/api/access/datafile/4259588), mapped by [TDC metadata](https://tdc.readthedocs.io/en/main/_modules/tdc/metadata.html). No PyTDC package dependency; original tab bytes and provenance are frozen locally. The API has not been contacted from this development environment; the user's first run verifies actual availability and schema.
+- hERG blockade is an in-vitro liability endpoint used in pharmaceutical screening; it is not a diagnosis or proof of clinical cardiac safety. No drug selection, dosing or synthesis recommendations.
+- ChEMBL, larger TDC ADMET endpoints, external assay validation and regression are planned extensions, not implemented or claimed.
+
+## Architecture
+
+```mermaid
+flowchart LR
+ A[TDC / Dataverse API] --> B[Immutable raw snapshot]
+ B --> C[RDKit molecular standardization]
+ C --> D[Duplicate and conflict audit]
+ D --> E[Scaffold-group split]
+ E --> F[Four classical models]
+ E --> G[TabPFN zero-shot in-context classifier]
+ F --> H[Paired evaluation]
+ G --> H
+ H --> I[Discrimination / calibration / similarity diagnostics]
+```
+
+| Component | Implementation |
+|---|---|
+| Molecular representation | 12 descriptors plus 256-bit radius-2 Morgan fingerprints |
+| Leakage control | Canonical parent/tautomer, stereoisomer-conservative keys, conflicting labels excluded, Murcko scaffold groups isolated |
+| Baselines | Training prevalence, logistic regression, random forest, histogram gradient boosting |
+| Foundation model | TabPFN-v2 explicit checkpoint; optional research-only TabPFN-3 binary checkpoint |
+| Evaluation | AUROC, average precision, Brier, log loss, balanced accuracy, sensitivity/specificity, structural similarity strata |
+| Reproducibility | Snapshot/feature/prediction hashes, split manifest, checkpoint revision and hash, package versions |
+| Status | Synthetic pipeline tests only; real empirical scores pending |
+
+## Run on macOS
+
+Use Python 3.11 explicitly (avoids the earlier .venv/Conda conflict). From the repository root with a clean working tree:
+
+```bash
+git pull --ff-only origin main
+cd 14_pharmaceutical_tabular_foundation_models
+conda create -n pharma_tabular python=3.11 -y
+/opt/anaconda3/envs/pharma_tabular/bin/python --version
+/opt/anaconda3/envs/pharma_tabular/bin/python -m pip install -e .
+/opt/anaconda3/envs/pharma_tabular/bin/python -m unittest discover -s tests -v
+```
+
+Use current package **rdkit**, not obsolete rdkit-pypi. If RDKit wheel installation fails on your Mac, stop and share the error rather than changing the feature representation. The development environment did not contain RDKit; chemistry unit test is therefore pending on your Mac.
+
+### Step 1 — Download real data
+
+```bash
+/opt/anaconda3/envs/pharma_tabular/bin/python -m pharma14.cli fetch --out data/herg-raw
+```
+
+The original 648-row TDC tab file is expected to contain Drug_ID, Drug and Y. Download and schema failures stop before creating a valid snapshot. If Harvard Dataverse is unavailable, download the original file from the linked source and use the same fetch command with --input /path/to/herg.tab. This marks provenance as user-supplied, not a live API retrieval. No synthetic substitutes.
+
+### Step 2 — Prepare scaffold-separated dataset
+
+```bash
+/opt/anaconda3/envs/pharma_tabular/bin/python -m pharma14.cli prepare \
+  --snapshot data/herg-raw --out data/herg-prepared
+cat data/herg-prepared/manifest.json
+```
+
+Actual split sizes and positive counts are audited; grouping prevents exact scaffold overlap, not all molecular similarity or historical assay overlap. The 5-fold stratified group assignment uses fold 0 as test, fold 1 validation, other folds training (approximate 60/20/20, not exact). All acyclic compounds share a conservative group. No split tuning based on scores.
+
+### Step 3 — Classical models
+
+```bash
+/opt/anaconda3/envs/pharma_tabular/bin/python -m pharma14.cli benchmark \
+  --prepared data/herg-prepared --out runs/herg-baselines
+```
+
+### Step 4 — TabPFN-v2
+
+```bash
+/opt/anaconda3/envs/pharma_tabular/bin/python -m pip install -e '.[foundation]'
+/opt/anaconda3/envs/pharma_tabular/bin/python -m pharma14.cli benchmark \
+  --prepared data/herg-prepared --out runs/herg-tabpfn2 --foundation tabpfn2
+```
+
+TabPFN-v2 is explicitly pinned to its official default classification checkpoint in [Prior-Labs/TabPFN-v2-clf](https://huggingface.co/Prior-Labs/TabPFN-v2-clf), not whatever model the current package defaults to. Review the model's Prior Labs license and attribution requirement. Checkpoint revision and actual local SHA256 are recorded. Inference uses CPU and four estimators, not fine-tuning. Download/access may require authenticating to Hugging Face and accepting current provider terms; never share tokens. Current package and checkpoint loading have not been exercised here. If loading fails, report the error rather than disabling checks or switching versions without recording it.
+
+The combined run repeats all baselines under the exact same environment. Use this run for primary comparisons; preserve the earlier baseline results.
+
+### Optional later — TabPFN-3 research comparator
+
+TabPFN-3 weights have a **non-commercial license**; do not use for commercial or production purposes. Review [full model card and license](https://huggingface.co/Prior-Labs/tabpfn_3). If personally eligible and you accept the terms, run separately:
+
+```bash
+/opt/anaconda3/envs/pharma_tabular/bin/python -m pharma14.cli benchmark \
+  --prepared data/herg-prepared --out runs/herg-tabpfn3 \
+  --foundation tabpfn3 --accept-research-terms
+```
+
+This deliberately selects the documented binary-specialized checkpoint. Do not claim it is the default or newest TabPFN model. Newer 3.5 variants also have distinct non-commercial terms and are planned, not silently used.
+
+## Save and report
+
+Each run saves local predictions.csv and metrics.json. Send aggregate metrics.json and prepared manifest for review. Keep source data, per-compound predictions and checkpoint files local; no weights, data, credentials or claimed synthetic results in Git. Output directories are immutable (new path per run). [Results template](reports/V1_RESULTS.md), [data card](DATA_CARD.md), [model card](MODEL_CARD.md), [protocol](docs/RESEARCH_PROTOCOL.md), [interview guide](docs/INTERVIEW_PACKAGE.md).
+
+## Research literature
+
+1. Hollmann et al., [Accurate predictions on small data with a tabular foundation model](https://doi.org/10.1038/s41586-024-08328-6), Nature 637 (2025).
+2. Grinsztajn et al., [TabPFN-3: Technical Report](https://arxiv.org/abs/2605.13986) (2026).
+3. [TabPFN-3.5 technical report](https://arxiv.org/abs/2609.17895) (2026), future comparator.
+4. Huang et al., [Therapeutics Data Commons: Machine Learning Datasets and Tasks for Drug Discovery and Development](https://arxiv.org/abs/2102.09548), NeurIPS Datasets and Benchmarks (2021).
+5. Wu et al., [MoleculeNet: A Benchmark for Molecular Machine Learning](https://arxiv.org/abs/1703.00564), Chemical Science (2018).
+6. Wang et al., ADMET evaluation in drug discovery. 16. Predicting hERG blockers by combining multiple pharmacophores and machine learning approaches, Molecular Pharmaceutics 13 (2016), 2855–2866. See TDC dataset reference above.
+
+| Version | Research objective | Status |
+|---|---|---|
+| V1 | Real TDC small-data scaffold benchmark, fixed classical models and TabPFN | Code ready; real runs pending |
+| V2 | Repeated scaffold splits, calibration and cluster uncertainty; additional ADMET endpoints | Planned |
+| V3 | Time/assay-aware ChEMBL validation, regression and external generalization | Planned |
+| V4 | Model monitoring and research workflow packaging, subject to licenses | Planned |

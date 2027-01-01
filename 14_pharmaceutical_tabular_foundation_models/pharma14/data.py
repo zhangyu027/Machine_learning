@@ -1,0 +1,122 @@
+"""Frozen Harvard Dataverse data source, molecular standardization, group-safe split."""
+import hashlib
+import json
+from pathlib import Path
+from datetime import datetime, timezone
+from urllib.request import Request, urlopen
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import StratifiedGroupKFold
+
+SOURCE_URL="https://dataverse.harvard.edu/api/access/datafile/4259588"
+SOURCE_DOI="10.7910/DVN/21LKWG"
+EXPECTED_ROWS=648
+SEED=42
+N_BITS=256
+DESCRIPTORS=("molwt","logp","tpsa","hbd","hba","rotatable","rings","aromatic_rings","heavy_atoms","fraction_csp3","formal_charge","heteroatoms")
+FEATURES=list(DESCRIPTORS)+[f"fp_{i:03d}" for i in range(N_BITS)]
+def sha(path):
+    h=hashlib.sha256()
+    with open(path,"rb") as f:
+        for chunk in iter(lambda:f.read(1024*1024),b""):h.update(chunk)
+    return h.hexdigest()
+def now():return datetime.now(timezone.utc).isoformat()
+def save_json(path,d):Path(path).write_text(json.dumps(d,indent=2,sort_keys=True,allow_nan=False)+"\n")
+def parse_raw(path):
+    df=pd.read_csv(path,sep="\t",dtype={"Drug_ID":str})
+    if not {"Drug_ID","Drug","Y"}.issubset(df.columns):
+        raise ValueError(f"Expected TDC Drug_ID, Drug, Y columns; got {list(df.columns)}")
+    if len(df)!=EXPECTED_ROWS: raise ValueError(f"Expected {EXPECTED_ROWS} rows, got {len(df)}; investigate source")
+    if df.Y.isna().any() or not set(df.Y).issubset({0,1}):raise ValueError("Nonbinary or missing label")
+    return df
+def fetch(out,input_path=None):
+    out=Path(out)
+    if out.exists():raise FileExistsError(out)
+    if input_path:
+        body=Path(input_path).read_bytes()
+        method="user_supplied_TDC_original_tab"
+    else:
+        with urlopen(Request(SOURCE_URL,headers={"User-Agent":"pharma14-research/0.1"}),timeout=120) as response:
+            body=response.read(10_000_001)
+        method="dataverse_api"
+    if len(body)>10_000_000 or not body:raise ValueError("Empty/oversized download")
+    # Validate before creating a durable snapshot.
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        file=Path(d)/"raw.tab";file.write_bytes(body);df=parse_raw(file)
+    out.mkdir(parents=True);(out/"raw.tab").write_bytes(body)
+    save_json(out/"manifest.json",{"dataset":"TDC_hERG_Wang","source_url":SOURCE_URL,"dataset_doi":SOURCE_DOI,
+           "method":method,"retrieved_at_utc":now(),"n":len(df),"raw_sha256":sha(out/"raw.tab")})
+    print("Saved",out,"rows",len(df),"SHA256",sha(out/"raw.tab"),flush=True)
+def molecular_features(smiles):
+    from rdkit import Chem
+    from rdkit.Chem import Descriptors, Lipinski, rdMolDescriptors, rdFingerprintGenerator
+    from rdkit.Chem.MolStandardize import rdMolStandardize
+    from rdkit.Chem.Scaffolds import MurckoScaffold
+    if not isinstance(smiles,str) or not smiles.strip():return None
+    mol=Chem.MolFromSmiles(smiles)
+    if mol is None:return None
+    mol=rdMolStandardize.FragmentParent(mol)
+    mol=rdMolStandardize.Uncharger().uncharge(mol)
+    # Canonical tautomer + non-isomeric key conservatively groups stereoisomers.
+    mol=rdMolStandardize.TautomerEnumerator().Canonicalize(mol)
+    key=Chem.MolToSmiles(mol,isomericSmiles=False)
+    mol=Chem.MolFromSmiles(key)
+    if mol is None:return None
+    scaffold=MurckoScaffold.MurckoScaffoldSmiles(mol=mol,includeChirality=False) or "__ACYCLIC__"
+    desc=[Descriptors.MolWt(mol),Descriptors.MolLogP(mol),rdMolDescriptors.CalcTPSA(mol),
+          Lipinski.NumHDonors(mol),Lipinski.NumHAcceptors(mol),Lipinski.NumRotatableBonds(mol),
+          Lipinski.RingCount(mol),Lipinski.NumAromaticRings(mol),mol.GetNumHeavyAtoms(),
+          rdMolDescriptors.CalcFractionCSP3(mol),Chem.GetFormalCharge(mol),Lipinski.NumHeteroatoms(mol)]
+    fp=rdFingerprintGenerator.GetMorganGenerator(radius=2,fpSize=N_BITS).GetFingerprintAsNumPy(mol)
+    v=np.r_[desc,fp].astype(float)
+    if not np.isfinite(v).all():return None
+    return key,scaffold,v
+def deduplicate(records):
+    """Do not resolve conflicting outcomes by majority vote."""
+    records=pd.DataFrame(records)
+    if records.empty:raise ValueError("No valid molecules")
+    counts=records.groupby("molecule").label.nunique()
+    conflicts=set(counts[counts>1].index)
+    kept=records[~records.molecule.isin(conflicts)].drop_duplicates("molecule").sort_values("molecule").reset_index(drop=True)
+    return kept,{"conflicting_molecules":len(conflicts),"conflicting_rows":int(records.molecule.isin(conflicts).sum()),
+                 "duplicate_consistent_rows":int(len(records)-records.molecule.isin(conflicts).sum()-len(kept))}
+def assign_split(df):
+    if df.molecule.duplicated().any():raise ValueError("Duplicate molecules")
+    sg=StratifiedGroupKFold(n_splits=5,shuffle=True,random_state=SEED)
+    folds=list(sg.split(df,df.label,groups=df.scaffold))
+    out=df.reset_index(drop=True).copy();out["split"]="train"
+    out.loc[folds[0][1],"split"]="test"
+    out.loc[folds[1][1],"split"]="validation"
+    check_split(out)
+    return out
+def check_split(df):
+    if set(df.split)!={"train","validation","test"} or df.molecule.duplicated().any():raise ValueError("Invalid split/molecule keys")
+    if (df.groupby("scaffold").split.nunique()>1).any():raise ValueError("Scaffold overlap")
+    for k,g in df.groupby("split"):
+        if set(g.label)!={0,1}:raise ValueError(f"{k} has only one class; stop without tuning split on score")
+def prepare(snapshot,out):
+    from rdkit import rdBase
+    snapshot=Path(snapshot);out=Path(out)
+    if out.exists():raise FileExistsError(out)
+    manifest=json.loads((snapshot/"manifest.json").read_text())
+    if manifest["dataset"]!="TDC_hERG_Wang" or manifest["raw_sha256"]!=sha(snapshot/"raw.tab"):raise ValueError("Raw snapshot mismatch")
+    df=parse_raw(snapshot/"raw.tab");rows=[];invalid=0
+    for smi,label in zip(df.Drug,df.Y):
+        res=molecular_features(smi)
+        if res is None:invalid+=1;continue
+        key,scaf,v=res
+        rows.append({"molecule":key,"scaffold":scaf,"label":int(label),**dict(zip(FEATURES,v))})
+    clean,audit=deduplicate(rows);clean=assign_split(clean)
+    summary={k:{"n":len(g),"positive":int(g.label.sum()),"scaffolds":int(g.scaffold.nunique())} for k,g in clean.groupby("split")}
+    out.mkdir(parents=True);clean.to_csv(out/"features.csv",index=False)
+    save_json(out/"manifest.json",{"source":manifest,"features_sha256":sha(out/"features.csv"),"rdkit":rdBase.rdkitVersion,
+            "seed":SEED,"feature_columns":FEATURES,"n":len(clean),"invalid":invalid,**audit,"split":summary})
+    print(json.dumps(summary,indent=2),flush=True)
+def load_features(path):
+    path=Path(path);m=json.loads((path/"manifest.json").read_text())
+    if sha(path/"features.csv")!=m["features_sha256"] or m["feature_columns"]!=FEATURES:raise ValueError("Feature checksum/schema mismatch")
+    df=pd.read_csv(path/"features.csv")
+    if len(df)!=m["n"] or not np.isfinite(df[FEATURES]).all().all():raise ValueError("Invalid features")
+    check_split(df)
+    return df,m
