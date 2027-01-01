@@ -57,7 +57,13 @@ Use current package **rdkit**, not obsolete rdkit-pypi. If RDKit wheel installat
 /opt/anaconda3/envs/pharma_tabular/bin/python -m pharma14.cli fetch --out data/herg-raw
 ```
 
-The original 648-row TDC tab file is expected to contain Drug_ID, Drug and Y. Download and schema failures stop before creating a valid snapshot. If Harvard Dataverse is unavailable, download the original file from the linked source and use the same fetch command with --input /path/to/herg.tab. This marks provenance as user-supplied, not a live API retrieval. No synthetic substitutes.
+The original 648-row TDC tab file is expected to contain Drug_ID, Drug and Y. Download and schema failures stop before creating a valid snapshot. If Harvard Dataverse is unavailable, download the original file from the linked source and use the same fetch command with --input /path/to/herg.tab. This marks provenance as user-supplied, not a live API retrieval. No synthetic substitutes. If Dataverse rate-limits requests, use the pinned scikit-fingerprints Hugging Face mirror instead:
+
+```bash
+/opt/anaconda3/envs/pharma_tabular/bin/python -m pharma14.cli fetch --mirror --out data/herg-raw
+```
+
+The mirror is the same named TDC hERG endpoint; byte equality with the original Dataverse file is not established. Original CSV and normalized tab are both hashed; generated row IDs are not used for modeling.
 
 ### Step 2 — Prepare scaffold-separated dataset
 

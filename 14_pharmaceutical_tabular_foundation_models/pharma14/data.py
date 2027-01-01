@@ -10,6 +10,8 @@ from sklearn.model_selection import StratifiedGroupKFold
 
 SOURCE_URL="https://dataverse.harvard.edu/api/access/datafile/4259588"
 SOURCE_DOI="10.7910/DVN/21LKWG"
+MIRROR_REVISION="78955e93ddb84b5797bfa066d12ff85337d5c484"
+MIRROR_URL=f"https://huggingface.co/datasets/scikit-fingerprints/TDC_herg/resolve/{MIRROR_REVISION}/tdc_herg.csv"
 EXPECTED_ROWS=648
 SEED=42
 N_BITS=256
@@ -29,24 +31,41 @@ def parse_raw(path):
     if len(df)!=EXPECTED_ROWS: raise ValueError(f"Expected {EXPECTED_ROWS} rows, got {len(df)}; investigate source")
     if df.Y.isna().any() or not set(df.Y).issubset({0,1}):raise ValueError("Nonbinary or missing label")
     return df
-def fetch(out,input_path=None):
+def fetch(out,input_path=None,mirror=False):
     out=Path(out)
     if out.exists():raise FileExistsError(out)
+    if input_path and mirror:raise ValueError("Choose either original local tab or mirror")
+    source_url=MIRROR_URL if mirror else SOURCE_URL
     if input_path:
         body=Path(input_path).read_bytes()
         method="user_supplied_TDC_original_tab"
     else:
-        with urlopen(Request(SOURCE_URL,headers={"User-Agent":"pharma14-research/0.1"}),timeout=120) as response:
+        with urlopen(Request(source_url,headers={"User-Agent":"pharma14-research/0.1"}),timeout=120) as response:
             body=response.read(10_000_001)
-        method="dataverse_api"
+        method="scikit_fingerprints_pinned_csv_mirror" if mirror else "dataverse_api"
     if len(body)>10_000_000 or not body:raise ValueError("Empty/oversized download")
+    mirror_body=None
+    if mirror:
+        import io
+        mirror_body=body
+        csv=pd.read_csv(io.BytesIO(body))
+        if list(csv.columns)!=["SMILES","Y"] or len(csv)!=EXPECTED_ROWS or csv.SMILES.isna().any() or csv.Y.isna().any() or not set(csv.Y).issubset({0,1}):
+            raise ValueError("Unexpected mirror schema, count or labels")
+        # ID is generated only to match the ingestion schema; it is not a chemical feature.
+        tab=pd.DataFrame({"Drug_ID":[f"mirror_row_{i+1}" for i in range(len(csv))],"Drug":csv.SMILES,"Y":csv.Y})
+        body=tab.to_csv(sep="\t",index=False).encode("utf-8")
     # Validate before creating a durable snapshot.
     import tempfile
     with tempfile.TemporaryDirectory() as d:
         file=Path(d)/"raw.tab";file.write_bytes(body);df=parse_raw(file)
     out.mkdir(parents=True);(out/"raw.tab").write_bytes(body)
-    save_json(out/"manifest.json",{"dataset":"TDC_hERG_Wang","source_url":SOURCE_URL,"dataset_doi":SOURCE_DOI,
-           "method":method,"retrieved_at_utc":now(),"n":len(df),"raw_sha256":sha(out/"raw.tab")})
+    manifest={"dataset":"TDC_hERG_Wang","source_url":source_url,"dataset_doi":SOURCE_DOI,
+           "method":method,"retrieved_at_utc":now(),"n":len(df),"raw_sha256":sha(out/"raw.tab")}
+    if mirror:
+        (out/"source.csv").write_bytes(mirror_body)
+        manifest.update({"source_csv_sha256":sha(out/"source.csv"),"mirror_revision":MIRROR_REVISION,
+                         "normalization":"SMILES to Drug; Y unchanged; generated row identifiers; original Dataverse byte equality not established"})
+    save_json(out/"manifest.json",manifest)
     print("Saved",out,"rows",len(df),"SHA256",sha(out/"raw.tab"),flush=True)
 def molecular_features(smiles):
     from rdkit import Chem
@@ -101,6 +120,8 @@ def prepare(snapshot,out):
     if out.exists():raise FileExistsError(out)
     manifest=json.loads((snapshot/"manifest.json").read_text())
     if manifest["dataset"]!="TDC_hERG_Wang" or manifest["raw_sha256"]!=sha(snapshot/"raw.tab"):raise ValueError("Raw snapshot mismatch")
+    if manifest.get("method")=="scikit_fingerprints_pinned_csv_mirror" and manifest.get("source_csv_sha256")!=sha(snapshot/"source.csv"):
+        raise ValueError("Mirror source checksum mismatch")
     df=parse_raw(snapshot/"raw.tab");rows=[];invalid=0
     for smi,label in zip(df.Drug,df.Y):
         res=molecular_features(smi)

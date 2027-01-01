@@ -52,6 +52,18 @@ class Tests(unittest.TestCase):
             fetch(p/"snap",data)
             manifest=json.loads((p/"snap/manifest.json").read_text())
             self.assertEqual(manifest["raw_sha256"],sha(p/"snap/raw.tab"))
+    def test_mirror_snapshot(self):
+        from unittest.mock import patch, MagicMock
+        from pharma14.data import MIRROR_URL
+        body=pd.DataFrame({"SMILES":["CC"]*648,"Y":[0,1]*324}).to_csv(index=False).encode()
+        with tempfile.TemporaryDirectory() as d:
+            response=MagicMock();response.__enter__.return_value.read.return_value=body
+            with patch("pharma14.data.urlopen",return_value=response):
+                fetch(Path(d)/"snap",mirror=True)
+            p=Path(d)/"snap";m=json.loads((p/"manifest.json").read_text())
+            self.assertEqual(m["source_url"],MIRROR_URL)
+            self.assertEqual(m["source_csv_sha256"],sha(p/"source.csv"))
+            self.assertEqual(m["raw_sha256"],sha(p/"raw.tab"))
     def test_feature_tamper(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d);f=assign_split(fixture());f.to_csv(p/"features.csv",index=False)
