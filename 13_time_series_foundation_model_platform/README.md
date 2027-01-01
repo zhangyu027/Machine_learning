@@ -1,6 +1,6 @@
 # Project 13 — Healthcare and Pharmaceutical Forecasting Foundation Models
 
-**V1 | Completed and artifact-verified. V2 | Calibration development implementation ready.** A reproducible, public-data forecasting laboratory for healthcare operations and eventual pharmaceutical supply surveillance. This is a research portfolio project, not a hospital decision-support or drug procurement system.
+**V1 | Completed and artifact-verified. V2 | Retrospective calibration and cross-model comparison completed and artifact-verified.** A reproducible, public-data forecasting laboratory for healthcare operations and eventual pharmaceutical supply surveillance. This is a research portfolio project, not a hospital decision-support or drug procurement system.
 
 ## What is implemented
 
@@ -75,7 +75,7 @@ conda run --no-capture-output -n healthcare_forecast python -m forecasting13.cli
 cat runs/cdc-chronos/metrics.json
 ```
 
-This runs all three baselines again on the same panel plus the two zero-shot models. Internet access to Hugging Face and sufficient disk space for model downloads are required. CPU is the initial portable path; MPS/CUDA are optional experimental device choices, not verified here. Chronos-3-tiny is selected to keep local inference practical. No fine-tuning or training from scratch is required for the foundation models in V1. V1 checkpoints and API calls completed on the user’s Mac; attached artifacts were independently checked. V2 foundation execution is pending. If either checkpoint fails to load, run one at a time in separate fresh output folders and report the error before changing dependencies.
+This runs all three baselines again on the same panel plus the two zero-shot models. Internet access to Hugging Face and sufficient disk space for model downloads are required. CPU is the initial portable path; MPS/CUDA are optional experimental device choices, not verified here. Chronos-3-tiny is selected to keep local inference practical. No fine-tuning or training from scratch is required for the foundation models in V1. V1 checkpoints and API calls completed on the user’s Mac; attached artifacts were independently checked. V2 Chronos and TimesFM runs are complete. If either checkpoint fails to load, run one at a time in separate fresh output folders and report the error before changing dependencies.
 
 For reproducibility, use the recorded revisions in the metrics JSON via --chronos2-revision and --chronos3-revision on subsequent runs. Keep the same input snapshot and cohort.
 
@@ -90,12 +90,12 @@ Repeat with a fresh directory at a fixed weekly cadence. A current openFDA snaps
 
 ## Local output and next steps
 
-Each benchmark writes prepared_series.csv, forecast_rows.csv, and metrics.json under runs/. Each source snapshot writes local JSON and a manifest. The project ignores data/, runs/, environment files, and Python caches. Never commit full data, weights or secrets. Share the aggregate metrics.json for review; do not share sensitive data. See the [verified V1 results](reports/V1_RESULTS.md), [V2 instructions](v2/README.md) and original [results template](reports/RESULTS_TEMPLATE.md).
+Each benchmark writes prepared_series.csv, forecast_rows.csv, and metrics.json under runs/. Each source snapshot writes local JSON and a manifest. The project ignores data/, runs/, environment files, and Python caches. Never commit full data, weights or secrets. Share the aggregate metrics.json for review; do not share sensitive data. See the [verified V1 results](reports/V1_RESULTS.md), [V2 verified results](reports/V2_RESULTS.md), [V2 instructions](v2/README.md) and original [results template](reports/RESULTS_TEMPLATE.md).
 
 | Version | Milestone | Status |
 |---|---|---|
 | V1 | CDC benchmark + Chronos zero-shot + FDA snapshot | Completed; artifact verification passed |
-| V2 | Calibration, distribution shift diagnostics, illustrative decision costs and optional TimesFM | Implementation ready; foundation runs pending |
+| V2 | Calibration, distribution shift diagnostics, illustrative decision costs and optional TimesFM | Completed; artifacts verified; prospective confirmation pending |
 | V3 | Industry transfer benchmarks (M5 retail, public EIA series); FDA longitudinal surveillance when available | Planned |
 | V4 | Operational cost simulation, reproducibility and model monitoring | Planned |
 
@@ -105,7 +105,7 @@ Each benchmark writes prepared_series.csv, forecast_rows.csv, and metrics.json u
 - [Chronos-2: From Univariate to Universal Forecasting](https://arxiv.org/abs/2510.15821); [official checkpoint](https://huggingface.co/amazon/chronos-2).
 - [Chronos-3 model card](https://huggingface.co/amazon/chronos-3-base); [tiny checkpoint](https://huggingface.co/amazon/chronos-3-tiny).
 - [GIFT-Eval: A Benchmark for General Time Series Forecasting Model Evaluation](https://arxiv.org/abs/2410.10393).
-- Das et al., [A decoder-only foundation model for time-series forecasting (TimesFM)](https://arxiv.org/abs/2310.10688) (future comparator).
+- Das et al., [A decoder-only foundation model for time-series forecasting (TimesFM)](https://arxiv.org/abs/2310.10688) (V2 comparator).
 - Makridakis et al., [M5 accuracy competition](https://doi.org/10.1016/j.ijforecast.2021.11.013) (future industry transfer benchmark).
 
 Official source documentation: [CDC historical NHSN HRD](https://data.cdc.gov/Public-Health-Surveillance/Weekly-Hospital-Respiratory-Data-HRD-Metrics-by-Ju/rhwp-grxi), [openFDA drug shortage API](https://open.fda.gov/apis/drug/drugshortages/). Scientific references inform the implementation; this is not an official CDC/FDA or pharmaceutical-company collaboration.
@@ -113,3 +113,7 @@ Official source documentation: [CDC historical NHSN HRD](https://data.cdc.gov/Pu
 ## Version 2
 
 Start with [V2 calibration and validation instructions](v2/README.md). Keep V1 source and local artifacts. The same V1 benchmark is a development comparison, not a new independent test. Prospective confirmation is planned.
+
+### V2 results at a glance
+
+Chronos-2 remains the best point forecast (MAE 101.42; MASE 0.3480). TimesFM 2.5 has the lowest absolute aggregate signed bias (+6.10; 89.06% coverage). Chronos-3-tiny calibration improves coverage from 69.27% to 82.81% while MAE increases from 110.32 to 112.78. Calibration is not universally beneficial. See [verified V2 report](reports/V2_RESULTS.md) for the paired comparisons, uncertainty, hypothetical costs and limitations.

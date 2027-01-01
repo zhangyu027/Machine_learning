@@ -30,7 +30,7 @@ From the project directory, retain data/cdc-initial and all V1 runs. Use explici
   --foundation chronos2 chronos3
 ```
 
-No repeat data download. Baseline-only smoke/integration command: omit --foundation and select a new output directory. The development reviewer ran this baseline path on the actual supplied snapshot; foundation inference is still pending for V2.
+No repeat data download. Baseline-only smoke/integration command: omit --foundation and select a new output directory. The development reviewer ran this baseline path on the actual supplied snapshot; both Chronos and TimesFM inference have now completed on the user’s Mac. See [verified results](../reports/V2_RESULTS.md).
 
 Optional TimesFM comparator: use a separate Python 3.11 environment to avoid changing working Chronos dependencies.
 
@@ -42,7 +42,7 @@ conda create -n healthcare_timesfm python=3.11 -y
   --snapshot data/cdc-initial --out runs/cdc-v2-timesfm --foundation timesfm
 ```
 
-TimesFM adapter follows documented 2.5 quantile API; package installation/real checkpoint compatibility not verified here. If it cannot load, preserve existing results and send error. Compare on matching benchmark keys; runtime not comparable across environments.
+TimesFM adapter follows documented 2.5 quantile API; user-run installation and real checkpoint inference succeeded with timesfm 3.0.2, recorded in the report. If it cannot load, preserve existing results and send error. Compare on matching benchmark keys; runtime not comparable across environments.
 
 Upload only aggregate metrics JSON for both completed runs; other artifacts stay local. The metrics report includes all rules, raw and calibrated summaries, stress strata, illustrative costs, provenance and checksums.
 
