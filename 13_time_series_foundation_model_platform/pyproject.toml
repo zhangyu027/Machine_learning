@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "healthcare-forecasting-research"
+version = "0.1.0"
+description = "Leakage-aware forecasting research on public healthcare time series"
+requires-python = ">=3.10,<3.13"
+dependencies = ["numpy>=1.26,<3", "pandas>=2.2,<3", "scikit-learn>=1.4,<2"]
+
+[project.optional-dependencies]
+foundation = ["chronos-forecasting>=3.0,<4", "pyarrow>=14", "huggingface-hub>=0.24"]
+[project.scripts]
+forecast13 = "forecasting13.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["forecasting13*"]
