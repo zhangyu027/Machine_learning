@@ -1,6 +1,6 @@
 # Model card: Project 13 V1
 
-**Status:** implementation tested with synthetic fixtures; real-data evaluation and saved/load checkpoint inference pending.
+**Status:** V1 real-data evaluation and user-run checkpoint inference completed; artifact verification passed. V2 calibration implementation ready; foundation-model runs pending.
 
 ## Models
 - Persistence (last report), seasonal persistence (lag 52), fixed ridge regression (lags 1,2,4,8,13; alpha 10; independent direct horizon fits; train-only standardization).
@@ -11,6 +11,6 @@
 Research comparison of 1–4 week forecasts of reported jurisdiction-level respiratory hospital admissions. Not clinical decision support, procurement recommendations, facility staffing plans, patient-level risk predictions, or a drug-demand model. FDA integration collects snapshots only. No model is deployed.
 
 ## Evaluation and limitations
-No real scores are available yet. Results are paired by rolling origin, state/disease, timestamp and horizon. Pretraining data provenance is not independently audited; public CDC history may overlap model pretraining, making this a retrospective zero-shot comparison rather than a guaranteed unseen external benchmark. First-published data limit revisions but exact publication timestamps are not reconstructed. Context is restricted by reporting week, not actual release timestamp. The first forecast week may already be underway at release.
+The [V1 results](reports/V1_RESULTS.md) document verified 192-row/model evaluation. Chronos-2 MAE 101.425, MASE 0.34803, signed bias -50.474 and 81.25% coverage; Chronos-3-tiny MAE 110.323, coverage 69.27%. Results are paired by rolling origin, state/disease, timestamp and horizon. Pretraining data provenance is not independently audited; public CDC history may overlap model pretraining, making this a retrospective zero-shot comparison rather than a guaranteed unseen external benchmark. First-published data limit revisions but exact publication timestamps are not reconstructed. Context is restricted by reporting week, not actual release timestamp. The first forecast week may already be underway at release.
 
-Report errors and interval coverage by series, horizon and fold; examine systematic signed bias, unequal volumes, seasonal changes and reporting coverage. Central intervals are not guarantees of calibrated coverage, and four origins do not establish statistical significance. Model selection based on this test requires new prospective validation. Device-specific compatibility, cost and stability beyond CPU are pending. The model card will be updated after actual runs.
+Report errors and interval coverage by series, horizon and fold; examine systematic signed bias, unequal volumes, seasonal changes and reporting coverage. Central intervals are not guarantees of calibrated coverage, and four origins do not establish statistical significance. Model selection based on this test requires new prospective validation. Device-specific compatibility, cost and stability beyond CPU are pending. See [V2 protocol](v2/README.md) for temporal bias correction, interval calibration and prospective confirmation limitations.

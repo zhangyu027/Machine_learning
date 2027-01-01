@@ -15,4 +15,4 @@ foundation = ["chronos-forecasting>=3.0,<4", "pyarrow>=14", "huggingface-hub>=0.
 forecast13 = "forecasting13.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["forecasting13*"]
+include = ["forecasting13*", "v2*"]

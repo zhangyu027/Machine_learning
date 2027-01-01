@@ -1,6 +1,6 @@
 # Project 13 — Healthcare and Pharmaceutical Forecasting Foundation Models
 
-**V1 | Research implementation ready; real-data results pending.** A reproducible, public-data forecasting laboratory for healthcare operations and eventual pharmaceutical supply surveillance. This is a research portfolio project, not a hospital decision-support or drug procurement system.
+**V1 | Completed and artifact-verified. V2 | Calibration development implementation ready.** A reproducible, public-data forecasting laboratory for healthcare operations and eventual pharmaceutical supply surveillance. This is a research portfolio project, not a hospital decision-support or drug procurement system.
 
 ## What is implemented
 
@@ -15,7 +15,7 @@
 | Reproducibility | Snapshot hashes, model revisions, package versions, forecast rows kept locally |
 | Verification | Automated synthetic unit/integration tests; no synthetic model performance claimed |
 
-Default cohort: California, New York, Texas, Florida × influenza, COVID-19, RSV admissions. Study endpoints are **reported aggregate counts**, not prescriptions, patient outcomes, pharmacy sales, or measured drug demand. The exact extent of the panel is discovered and audited on download. See [data card](DATA_CARD.md) and [research protocol](docs/RESEARCH_PROTOCOL.md).
+Default cohort: California, New York, Texas, Florida × influenza, COVID-19, RSV admissions. Study endpoints are **reported aggregate counts**, not prescriptions, patient outcomes, pharmacy sales, or measured drug demand. The verified V1 panel contains 111 weeks (2024-11-09 to 2026-12-19), 12 series and 192 held-out forecasts per model. See [data card](DATA_CARD.md) and [research protocol](docs/RESEARCH_PROTOCOL.md).
 
 ## Architecture
 
@@ -75,7 +75,7 @@ conda run --no-capture-output -n healthcare_forecast python -m forecasting13.cli
 cat runs/cdc-chronos/metrics.json
 ```
 
-This runs all three baselines again on the same panel plus the two zero-shot models. Internet access to Hugging Face and sufficient disk space for model downloads are required. CPU is the initial portable path; MPS/CUDA are optional experimental device choices, not verified here. Chronos-3-tiny is selected to keep local inference practical. No fine-tuning or training from scratch is required for the foundation models in V1. The real checkpoints, package installation and API calls have not been executed in the development environment. If either checkpoint fails to load, run one at a time in separate fresh output folders and report the error before changing dependencies.
+This runs all three baselines again on the same panel plus the two zero-shot models. Internet access to Hugging Face and sufficient disk space for model downloads are required. CPU is the initial portable path; MPS/CUDA are optional experimental device choices, not verified here. Chronos-3-tiny is selected to keep local inference practical. No fine-tuning or training from scratch is required for the foundation models in V1. V1 checkpoints and API calls completed on the user’s Mac; attached artifacts were independently checked. V2 foundation execution is pending. If either checkpoint fails to load, run one at a time in separate fresh output folders and report the error before changing dependencies.
 
 For reproducibility, use the recorded revisions in the metrics JSON via --chronos2-revision and --chronos3-revision on subsequent runs. Keep the same input snapshot and cohort.
 
@@ -90,12 +90,12 @@ Repeat with a fresh directory at a fixed weekly cadence. A current openFDA snaps
 
 ## Local output and next steps
 
-Each benchmark writes prepared_series.csv, forecast_rows.csv, and metrics.json under runs/. Each source snapshot writes local JSON and a manifest. The project ignores data/, runs/, environment files, and Python caches. Never commit full data, weights or secrets. Share the aggregate metrics.json for review; do not share sensitive data. The [results template](reports/RESULTS_TEMPLATE.md) is intentionally blank.
+Each benchmark writes prepared_series.csv, forecast_rows.csv, and metrics.json under runs/. Each source snapshot writes local JSON and a manifest. The project ignores data/, runs/, environment files, and Python caches. Never commit full data, weights or secrets. Share the aggregate metrics.json for review; do not share sensitive data. See the [verified V1 results](reports/V1_RESULTS.md), [V2 instructions](v2/README.md) and original [results template](reports/RESULTS_TEMPLATE.md).
 
 | Version | Milestone | Status |
 |---|---|---|
-| V1 | CDC benchmark + Chronos zero-shot + FDA snapshot | Implementation ready; real runs pending |
-| V2 | Calibration, distribution shift, reporting coverage and release-time audit; TimesFM cross-model comparison | Planned |
+| V1 | CDC benchmark + Chronos zero-shot + FDA snapshot | Completed; artifact verification passed |
+| V2 | Calibration, distribution shift diagnostics, illustrative decision costs and optional TimesFM | Implementation ready; foundation runs pending |
 | V3 | Industry transfer benchmarks (M5 retail, public EIA series); FDA longitudinal surveillance when available | Planned |
 | V4 | Operational cost simulation, reproducibility and model monitoring | Planned |
 
@@ -109,3 +109,7 @@ Each benchmark writes prepared_series.csv, forecast_rows.csv, and metrics.json u
 - Makridakis et al., [M5 accuracy competition](https://doi.org/10.1016/j.ijforecast.2021.11.013) (future industry transfer benchmark).
 
 Official source documentation: [CDC historical NHSN HRD](https://data.cdc.gov/Public-Health-Surveillance/Weekly-Hospital-Respiratory-Data-HRD-Metrics-by-Ju/rhwp-grxi), [openFDA drug shortage API](https://open.fda.gov/apis/drug/drugshortages/). Scientific references inform the implementation; this is not an official CDC/FDA or pharmaceutical-company collaboration.
+
+## Version 2
+
+Start with [V2 calibration and validation instructions](v2/README.md). Keep V1 source and local artifacts. The same V1 benchmark is a development comparison, not a new independent test. Prospective confirmation is planned.
