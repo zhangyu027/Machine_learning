@@ -54,16 +54,30 @@ class Tests(unittest.TestCase):
             self.assertEqual(manifest["raw_sha256"],sha(p/"snap/raw.tab"))
     def test_mirror_snapshot(self):
         from unittest.mock import patch, MagicMock
-        from pharma14.data import MIRROR_URL
-        body=pd.DataFrame({"SMILES":["CC"]*648,"Y":[0,1]*324}).to_csv(index=False).encode()
+        from pharma14.data import MIRROR_URL, MIRROR_DATASET, load_raw_snapshot
+        body=pd.DataFrame({"SMILES":["CC"]*655,"Y":[0,1]*327+[1]}).to_csv(index=False).encode()
         with tempfile.TemporaryDirectory() as d:
             response=MagicMock();response.__enter__.return_value.read.return_value=body
             with patch("pharma14.data.urlopen",return_value=response):
                 fetch(Path(d)/"snap",mirror=True)
             p=Path(d)/"snap";m=json.loads((p/"manifest.json").read_text())
             self.assertEqual(m["source_url"],MIRROR_URL)
+            self.assertEqual(m["dataset"],MIRROR_DATASET)
+            self.assertEqual(len(load_raw_snapshot(p)[0]),655)
+            self.assertEqual(m["n"],655)
             self.assertEqual(m["source_csv_sha256"],sha(p/"source.csv"))
             self.assertEqual(m["raw_sha256"],sha(p/"raw.tab"))
+            (p/"source.csv").write_text("tampered")
+            with self.assertRaises(ValueError):load_raw_snapshot(p)
+    def test_mirror_wrong_count_rejected(self):
+        from unittest.mock import patch,MagicMock
+        body=pd.DataFrame({"SMILES":["CC"]*648,"Y":[0,1]*324}).to_csv(index=False).encode()
+        with tempfile.TemporaryDirectory() as d:
+            response=MagicMock();response.__enter__.return_value.read.return_value=body
+            with patch("pharma14.data.urlopen",return_value=response):
+                with self.assertRaisesRegex(ValueError,"expected=655"):
+                    fetch(Path(d)/"snap",mirror=True)
+            self.assertFalse((Path(d)/"snap").exists())
     def test_feature_tamper(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d);f=assign_split(fixture());f.to_csv(p/"features.csv",index=False)

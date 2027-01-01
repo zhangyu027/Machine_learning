@@ -1,6 +1,6 @@
 # V1 research protocol — fixed before scoring
 
-1. Freeze real TDC hERG source file (648 records) with raw hash and source manifest. Validate schema and numeric binary labels; do not substitute fabricated data.
+1. Freeze real hERG source file (Dataverse: 648 reported records, or separately identified pinned scikit-fingerprints CSV: 655 observed records) with raw hash and source manifest. Validate source-specific schema, count and numeric binary labels; do not force mirror to 648 records; do not substitute fabricated data.
 2. RDKit standardized parent molecules, uncharged canonical tautomer and non-isomeric key; remove invalids, exclude entire contradictory groups, deduplicate consistent labels. Use 12 fixed descriptors and 256 radius-2 Morgan bits, no feature selection on test. Record dataset audit and software version.
 3. StratifiedGroupKFold 5 groups, seed 42. Fold 0 test, fold 1 validation, other folds training. Group by non-isomeric Murcko scaffold; acyclic compounds share group. Verify no scaffold / molecule overlap and both classes across splits. No changing split after score review.
 4. Classical fixed models and TabPFN checkpoint use the exact same training features and labels and prediction keys. No hyperparameter search or threshold tuning. Fit on training only; validation and test are evaluated separately. Foundation model in-context learning, not gradient training.

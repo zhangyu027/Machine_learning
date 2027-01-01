@@ -63,7 +63,7 @@ The original 648-row TDC tab file is expected to contain Drug_ID, Drug and Y. Do
 /opt/anaconda3/envs/pharma_tabular/bin/python -m pharma14.cli fetch --mirror --out data/herg-raw
 ```
 
-The mirror is the same named TDC hERG endpoint; byte equality with the original Dataverse file is not established. Original CSV and normalized tab are both hashed; generated row IDs are not used for modeling.
+The pinned mirror has 655 rows (451 positive, 204 negative, 4 exact duplicate rows in the user’s diagnostic), compared with 648 advertised for Dataverse/TDC. It is treated as a distinct source version, not the official 648-row benchmark. All 655 rows are retained before molecular preparation; record-level equivalence is not established. Original CSV and normalized tab are both hashed; generated row IDs are not used for modeling.
 
 ### Step 2 — Prepare scaffold-separated dataset
 

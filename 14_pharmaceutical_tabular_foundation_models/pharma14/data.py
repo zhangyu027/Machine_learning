@@ -13,6 +13,8 @@ SOURCE_DOI="10.7910/DVN/21LKWG"
 MIRROR_REVISION="78955e93ddb84b5797bfa066d12ff85337d5c484"
 MIRROR_URL=f"https://huggingface.co/datasets/scikit-fingerprints/TDC_herg/resolve/{MIRROR_REVISION}/tdc_herg.csv"
 EXPECTED_ROWS=648
+MIRROR_EXPECTED_ROWS=655
+MIRROR_DATASET="TDC_hERG_scikit_fingerprints_655"
 SEED=42
 N_BITS=256
 DESCRIPTORS=("molwt","logp","tpsa","hbd","hba","rotatable","rings","aromatic_rings","heavy_atoms","fraction_csp3","formal_charge","heteroatoms")
@@ -24,11 +26,11 @@ def sha(path):
     return h.hexdigest()
 def now():return datetime.now(timezone.utc).isoformat()
 def save_json(path,d):Path(path).write_text(json.dumps(d,indent=2,sort_keys=True,allow_nan=False)+"\n")
-def parse_raw(path):
+def parse_raw(path,expected_rows=EXPECTED_ROWS):
     df=pd.read_csv(path,sep="\t",dtype={"Drug_ID":str})
     if not {"Drug_ID","Drug","Y"}.issubset(df.columns):
         raise ValueError(f"Expected TDC Drug_ID, Drug, Y columns; got {list(df.columns)}")
-    if len(df)!=EXPECTED_ROWS: raise ValueError(f"Expected {EXPECTED_ROWS} rows, got {len(df)}; investigate source")
+    if len(df)!=expected_rows: raise ValueError(f"Expected {expected_rows} rows, got {len(df)}; investigate source")
     if df.Y.isna().any() or not set(df.Y).issubset({0,1}):raise ValueError("Nonbinary or missing label")
     return df
 def fetch(out,input_path=None,mirror=False):
@@ -49,22 +51,23 @@ def fetch(out,input_path=None,mirror=False):
         import io
         mirror_body=body
         csv=pd.read_csv(io.BytesIO(body))
-        if list(csv.columns)!=["SMILES","Y"] or len(csv)!=EXPECTED_ROWS or csv.SMILES.isna().any() or csv.Y.isna().any() or not set(csv.Y).issubset({0,1}):
-            raise ValueError("Unexpected mirror schema, count or labels")
+        if list(csv.columns)!=["SMILES","Y"] or len(csv)!=MIRROR_EXPECTED_ROWS or csv.SMILES.isna().any() or csv.Y.isna().any() or not set(csv.Y).issubset({0,1}):
+            raise ValueError(f"Unexpected mirror schema, count or labels: columns={list(csv.columns)}, rows={len(csv)}, expected={MIRROR_EXPECTED_ROWS}")
         # ID is generated only to match the ingestion schema; it is not a chemical feature.
         tab=pd.DataFrame({"Drug_ID":[f"mirror_row_{i+1}" for i in range(len(csv))],"Drug":csv.SMILES,"Y":csv.Y})
         body=tab.to_csv(sep="\t",index=False).encode("utf-8")
     # Validate before creating a durable snapshot.
     import tempfile
     with tempfile.TemporaryDirectory() as d:
-        file=Path(d)/"raw.tab";file.write_bytes(body);df=parse_raw(file)
+        file=Path(d)/"raw.tab";file.write_bytes(body);df=parse_raw(file,MIRROR_EXPECTED_ROWS if mirror else EXPECTED_ROWS)
     out.mkdir(parents=True);(out/"raw.tab").write_bytes(body)
-    manifest={"dataset":"TDC_hERG_Wang","source_url":source_url,"dataset_doi":SOURCE_DOI,
-           "method":method,"retrieved_at_utc":now(),"n":len(df),"raw_sha256":sha(out/"raw.tab")}
+    manifest={"dataset":MIRROR_DATASET if mirror else "TDC_hERG_Wang","source_url":source_url,"dataset_doi":SOURCE_DOI,
+           "method":method,"retrieved_at_utc":now(),"n":len(df),"label_counts":{str(k):int(v) for k,v in df.Y.value_counts().items()},"exact_structure_label_duplicate_rows":int(df.duplicated(["Drug","Y"]).sum()),"raw_sha256":sha(out/"raw.tab")}
     if mirror:
         (out/"source.csv").write_bytes(mirror_body)
         manifest.update({"source_csv_sha256":sha(out/"source.csv"),"mirror_revision":MIRROR_REVISION,
-                         "normalization":"SMILES to Drug; Y unchanged; generated row identifiers; original Dataverse byte equality not established"})
+                         "normalization":"SMILES to Drug; Y unchanged; generated row identifiers; no rows removed",
+                         "source_difference":"Pinned CSV has 655 rows versus 648 reported for Dataverse/TDC; record-level equivalence not established"})
     save_json(out/"manifest.json",manifest)
     print("Saved",out,"rows",len(df),"SHA256",sha(out/"raw.tab"),flush=True)
 def molecular_features(smiles):
@@ -114,15 +117,27 @@ def check_split(df):
     if (df.groupby("scaffold").split.nunique()>1).any():raise ValueError("Scaffold overlap")
     for k,g in df.groupby("split"):
         if set(g.label)!={0,1}:raise ValueError(f"{k} has only one class; stop without tuning split on score")
+def load_raw_snapshot(snapshot):
+    snapshot=Path(snapshot)
+    manifest=json.loads((snapshot/"manifest.json").read_text())
+    if manifest["raw_sha256"]!=sha(snapshot/"raw.tab"):raise ValueError("Raw snapshot mismatch")
+    if manifest["dataset"]==MIRROR_DATASET:
+        expected=MIRROR_EXPECTED_ROWS
+        if (manifest.get("method")!="scikit_fingerprints_pinned_csv_mirror" or manifest.get("mirror_revision")!=MIRROR_REVISION
+            or manifest.get("source_url")!=MIRROR_URL or manifest.get("source_csv_sha256")!=sha(snapshot/"source.csv")):
+            raise ValueError("Mirror provenance/checksum mismatch")
+    elif manifest["dataset"]=="TDC_hERG_Wang" and manifest.get("method") in {"dataverse_api","user_supplied_TDC_original_tab"}:
+        expected=EXPECTED_ROWS
+    else:raise ValueError("Unknown source dataset or method")
+    df=parse_raw(snapshot/"raw.tab",expected)
+    if manifest["n"]!=len(df):raise ValueError("Manifest row count mismatch")
+    return df,manifest
+
 def prepare(snapshot,out):
     from rdkit import rdBase
-    snapshot=Path(snapshot);out=Path(out)
+    out=Path(out)
     if out.exists():raise FileExistsError(out)
-    manifest=json.loads((snapshot/"manifest.json").read_text())
-    if manifest["dataset"]!="TDC_hERG_Wang" or manifest["raw_sha256"]!=sha(snapshot/"raw.tab"):raise ValueError("Raw snapshot mismatch")
-    if manifest.get("method")=="scikit_fingerprints_pinned_csv_mirror" and manifest.get("source_csv_sha256")!=sha(snapshot/"source.csv"):
-        raise ValueError("Mirror source checksum mismatch")
-    df=parse_raw(snapshot/"raw.tab");rows=[];invalid=0
+    df,manifest=load_raw_snapshot(snapshot);rows=[];invalid=0
     for smi,label in zip(df.Drug,df.Y):
         res=molecular_features(smi)
         if res is None:invalid+=1;continue
