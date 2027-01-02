@@ -1,6 +1,6 @@
 # V1 — Verified hERG mirror benchmark, TabPFN-v2
 
-**Status:** user-run real-data molecular preparation and classical/TabPFN-v2 benchmark completed; prediction-artifact verification passed. Optional TabPFN-3 is a separate research extension, not included.
+**Status:** user-run real-data molecular preparation and classical/TabPFN-v2 benchmark completed; prediction-artifact verification passed. TabPFN-3 optional research comparison is verified below.
 
 ## Provenance
 
@@ -34,3 +34,23 @@ Random forest leads the prespecified primary AUROC and average precision. TabPFN
 All three discriminate less well in the lower-similarity stratum (<0.4 maximum Tanimoto to training on 256-bit fingerprints). These small strata are descriptive only, not prospective evidence. No model universally wins. A stronger next study should predefine further scaffold/assay splits, calibration on validation only, uncertainty estimates respecting scaffold clusters, and external datasets rather than tune on the already observed test.
 
 No clinical/production use or claims of drug safety. Optional TabPFN-3 has non-commercial model terms; review before use. No raw data or predictions committed.
+
+
+## Completed optional TabPFN-3 comparison
+
+User-run CPU inference completed on the same recorded prepared manifest, with 4 estimators and the binary-specialized checkpoint Prior-Labs/tabpfn_3 / tabpfn-v3-classifier-v3_20260417_binary.ckpt. Revision 24a16a89d245878b846555110985634aa2e656d7; recorded checkpoint SHA256 1f9949fd52e20b6ed8ece20b3b37242d2abbbf337d14b461a4244f9318031a88. Package tabpfn 10.5.0, torch 2.16.0. Non-commercial research weight license; not for commercial/production decisions.
+
+Prediction SHA256 d2635c43a01ca578db4f6ad45c516502e0b70f0528d1ddd81e8d69fb46ac0197 independently matched. All 1,100 prediction rows, paired keys, labels and scaffolds, validation/test scaffold disjointness, overall and similarity-stratified metrics recomputed and matched. All 880 shared classical predictions matched the TabPFN-v2 run (probabilities and similarity values within numerical tolerance). No train-feature or checkpoint bytes were provided for independent audit.
+
+| Model | Test AUROC | AP | Brier | Balanced accuracy | Sensitivity | Specificity |
+|---|---:|---:|---:|---:|---:|---:|
+| Random forest | 0.9127 | 0.9543 | 0.1181 | 0.8311 | 0.9054 | 0.7568 |
+| Histogram gradient boosting | 0.8817 | 0.9390 | 0.1342 | 0.8446 | 0.8514 | 0.8378 |
+| TabPFN-v2 | 0.8974 | 0.9426 | 0.1143 | 0.8581 | 0.9054 | 0.8108 |
+| TabPFN-3 binary | 0.9138 | 0.9571 | 0.1071 | 0.8716 | 0.8784 | 0.8649 |
+
+TabPFN-3 validation AUROC 0.8501, AP 0.8947, Brier 0.1335, balanced accuracy 0.7295. Compared with random forest, its test AUROC gain is 0.00110 and Brier reduction 9.36%; 65 TP, 9 FN, 32 TN, 5 FP vs RF 67 TP, 7 FN, 28 TN, 9 FP at the fixed descriptive threshold. Improved specificity trades off sensitivity. No significance or regulatory claim. Fit/predict across both evaluation splits 12.89 seconds, excluding loading; not a general speed claim.
+
+Test structural similarity: TabPFN-3 lower stratum (58) AUROC 0.8702, Brier 0.1349; higher stratum (53) AUROC 0.9437, Brier 0.0765. RF lower similarity AUROC 0.8690. Differences are descriptive; neither source equivalence to the official 648-row dataset nor independent external validation is established.
+
+V1 retrospective research closed, including both foundation models. V2 must use newly specified datasets and evaluation protocols; do not retune using the observed V1 test and claim an unseen evaluation.

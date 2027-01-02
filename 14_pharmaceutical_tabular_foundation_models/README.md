@@ -1,6 +1,6 @@
 # Project 14 — Pharmaceutical Tabular Foundation Models
 
-**V1 | Real-data classical and TabPFN-v2 benchmark completed; prediction verification passed.**
+**V1 | Real-data classical, TabPFN-v2 and TabPFN-3 benchmarks completed; prediction verification passed.**
 
 Research question: can pretrained tabular foundation models improve small-data molecular-property classification under scaffold-separated validation? This is a personal, research-only portfolio project, not clinical decision support, a regulatory safety claim, or a commercial model.
 
@@ -34,7 +34,7 @@ flowchart LR
 | Foundation model | TabPFN-v2 explicit checkpoint; optional research-only TabPFN-3 binary checkpoint |
 | Evaluation | AUROC, average precision, Brier, log loss, balanced accuracy, sensitivity/specificity, structural similarity strata |
 | Reproducibility | Snapshot/feature/prediction hashes, split manifest, checkpoint revision and hash, package versions |
-| Status | Verified retrospective V1 results; optional newer comparator pending |
+| Status | Verified retrospective V1 results including TabPFN-3 |
 
 ## Run on macOS
 
@@ -121,7 +121,7 @@ Each run saves local predictions.csv and metrics.json. Send aggregate metrics.js
 
 | Version | Research objective | Status |
 |---|---|---|
-| V1 | Real TDC small-data scaffold benchmark, fixed classical models and TabPFN | Real-data TabPFN-v2 benchmark complete; optional comparator pending |
+| V1 | Real TDC small-data scaffold benchmark, fixed classical models and TabPFN | Completed; both foundation comparisons verified |
 | V2 | Repeated scaffold splits, calibration and cluster uncertainty; additional ADMET endpoints | Planned |
 | V3 | Time/assay-aware ChEMBL validation, regression and external generalization | Planned |
 | V4 | Model monitoring and research workflow packaging, subject to licenses | Planned |
@@ -129,3 +129,5 @@ Each run saves local predictions.csv and metrics.json. Send aggregate metrics.js
 ## Verified V1 outcomes
 
 On 111 test molecules, random forest AUROC 0.9127 vs TabPFN-v2 0.8974; TabPFN-v2 Brier 0.1143 and balanced accuracy 0.8581, best among evaluated models. See [V1 report](reports/V1_RESULTS.md) for verification, similarity diagnostics and limitations. The 655-row named mirror was used, not the original official 648-row benchmark.
+
+The optional non-commercial research TabPFN-3 comparison also completed: test AUROC 0.9138, AP 0.9571, Brier 0.1071, balanced accuracy 87.16%. Its AUROC edge over random forest is only 0.0011; no significant superiority claim. See [final V1 results](reports/V1_RESULTS.md). V2 is planned; prospective and external validation remain pending.
