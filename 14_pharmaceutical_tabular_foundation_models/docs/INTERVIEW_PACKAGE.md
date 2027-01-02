@@ -1,4 +1,4 @@
-# Interview package — implementation ready, numerical results pending
+# Interview package — verified V1 research
 
 Pitch: I designed a pharmaceutical research benchmark using the real TDC hERG dataset, comparing traditional classifiers against pretrained tabular foundation models with scaffold-group-separated validation. The study uses RDKit molecular descriptors and fingerprints, audited duplicate/conflict handling, train-only model fitting, provenance tracking and discrimination/probability diagnostics. The objective is to understand small-data generalization, not to assert drug safety.
 
@@ -11,4 +11,6 @@ Topics to prepare:
 - How to compare reliability and similarity strata and avoid test-based model selection.
 - Model weight licensing and reproducibility; differential costs and actual regulatory validation are future work.
 
-Resume phrasing before real results: Designed a scaffold-separated pharmaceutical property benchmark comparing four classical baselines with TabPFN; implemented data lineage, molecular preprocessing, leakage controls and uncertainty diagnostics. Do not assert quantitative results, clinical deployment or affiliation with pharma companies.
+Implementation phrasing: Designed a scaffold-separated pharmaceutical property benchmark comparing four classical baselines with TabPFN; implemented data lineage, molecular preprocessing, leakage controls and uncertainty diagnostics. Do not assert quantitative results, clinical deployment or affiliation with pharma companies.
+
+**Verified resume-ready research bullet:** Built a scaffold-separated pharmaceutical tabular benchmark on 551 standardized molecules from a pinned TDC hERG distribution, comparing four classical models with TabPFN-v2. Random forest achieved 0.913 AUROC; TabPFN-v2 achieved 0.114 Brier score and 85.8% balanced accuracy on 111 test molecules. Independently verified prediction fingerprints and recalculated all metrics; investigated structural similarity and model trade-offs. Personal retrospective research, not deployment or regulatory evidence.

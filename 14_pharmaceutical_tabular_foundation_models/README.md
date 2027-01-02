@@ -1,6 +1,6 @@
 # Project 14 — Pharmaceutical Tabular Foundation Models
 
-**V1 | Research implementation ready; real-data and checkpoint benchmarks pending.**
+**V1 | Real-data classical and TabPFN-v2 benchmark completed; prediction verification passed.**
 
 Research question: can pretrained tabular foundation models improve small-data molecular-property classification under scaffold-separated validation? This is a personal, research-only portfolio project, not clinical decision support, a regulatory safety claim, or a commercial model.
 
@@ -34,7 +34,7 @@ flowchart LR
 | Foundation model | TabPFN-v2 explicit checkpoint; optional research-only TabPFN-3 binary checkpoint |
 | Evaluation | AUROC, average precision, Brier, log loss, balanced accuracy, sensitivity/specificity, structural similarity strata |
 | Reproducibility | Snapshot/feature/prediction hashes, split manifest, checkpoint revision and hash, package versions |
-| Status | Synthetic pipeline tests only; real empirical scores pending |
+| Status | Verified retrospective V1 results; optional newer comparator pending |
 
 ## Run on macOS
 
@@ -90,7 +90,7 @@ Actual split sizes and positive counts are audited; grouping prevents exact scaf
   --prepared data/herg-prepared --out runs/herg-tabpfn2 --foundation tabpfn2
 ```
 
-TabPFN-v2 is explicitly pinned to its official default classification checkpoint in [Prior-Labs/TabPFN-v2-clf](https://huggingface.co/Prior-Labs/TabPFN-v2-clf), not whatever model the current package defaults to. Review the model's Prior Labs license and attribution requirement. Checkpoint revision and actual local SHA256 are recorded. Inference uses CPU and four estimators, not fine-tuning. Download/access may require authenticating to Hugging Face and accepting current provider terms; never share tokens. Current package and checkpoint loading have not been exercised here. If loading fails, report the error rather than disabling checks or switching versions without recording it.
+TabPFN-v2 is explicitly pinned to its official default classification checkpoint in [Prior-Labs/TabPFN-v2-clf](https://huggingface.co/Prior-Labs/TabPFN-v2-clf), not whatever model the current package defaults to. Review the model's Prior Labs license and attribution requirement. Checkpoint revision and actual local SHA256 are recorded. Inference uses CPU and four estimators, not fine-tuning. Download/access may require authenticating to Hugging Face and accepting current provider terms; never share tokens. User-run TabPFN-v2 checkpoint inference succeeded with tabpfn 10.5.0; prediction artifact independently verified. If loading fails, report the error rather than disabling checks or switching versions without recording it.
 
 The combined run repeats all baselines under the exact same environment. Use this run for primary comparisons; preserve the earlier baseline results.
 
@@ -121,7 +121,11 @@ Each run saves local predictions.csv and metrics.json. Send aggregate metrics.js
 
 | Version | Research objective | Status |
 |---|---|---|
-| V1 | Real TDC small-data scaffold benchmark, fixed classical models and TabPFN | Code ready; real runs pending |
+| V1 | Real TDC small-data scaffold benchmark, fixed classical models and TabPFN | Real-data TabPFN-v2 benchmark complete; optional comparator pending |
 | V2 | Repeated scaffold splits, calibration and cluster uncertainty; additional ADMET endpoints | Planned |
 | V3 | Time/assay-aware ChEMBL validation, regression and external generalization | Planned |
 | V4 | Model monitoring and research workflow packaging, subject to licenses | Planned |
+
+## Verified V1 outcomes
+
+On 111 test molecules, random forest AUROC 0.9127 vs TabPFN-v2 0.8974; TabPFN-v2 Brier 0.1143 and balanced accuracy 0.8581, best among evaluated models. See [V1 report](reports/V1_RESULTS.md) for verification, similarity diagnostics and limitations. The 655-row named mirror was used, not the original official 648-row benchmark.

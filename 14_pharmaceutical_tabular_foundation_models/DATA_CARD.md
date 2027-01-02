@@ -11,3 +11,7 @@ No patient data, raw compounds, per-compound scores or checkpoint files committe
 ## Alternative source
 
 The explicitly selected scikit-fingerprints [TDC_herg CSV mirror](https://huggingface.co/datasets/scikit-fingerprints/TDC_herg/blob/78955e93ddb84b5797bfa066d12ff85337d5c484/tdc_herg.csv) is pinned to revision 78955e93ddb84b5797bfa066d12ff85337d5c484. Its original CSV is retained and hashed; normalization maps SMILES to Drug, retains Y and generates row IDs (not features). The user downloaded the pinned CSV and observed 655 records, 451 positive, 204 negative, no missing fields, and 4 exact duplicate rows. The mirror-specific schema validates 655 rows and binary labels and records counts and duplicate rows. It is labeled TDC_hERG_scikit_fingerprints_655, not the official 648-row Dataverse snapshot. No rows are discarded during normalization; standardization/deduplication follows the fixed protocol. Record-level equivalence is not established. The updated ingestion and chemistry preparation still require local verification.
+
+## Actual V1 preparation
+
+User-run pinned mirror preparation retained 551 of 655 records (0 invalid, 28 conflicting rows from 14 canonical molecules excluded, 76 consistent duplicate rows removed), with 331/109/111 train/validation/test. Manifest matched both runs. See [verified V1 report](reports/V1_RESULTS.md) for exact provenance limitations; training features and raw bytes were not independently supplied.
