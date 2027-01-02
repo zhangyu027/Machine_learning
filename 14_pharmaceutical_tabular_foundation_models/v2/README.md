@@ -1,6 +1,6 @@
 # Project 14 V2 — Multi-endpoint ADMET foundation-model benchmark
 
-**Implementation ready; real-data results pending.** V1 hERG is retained as a separate completed experiment. V2 expands the research design; it does not establish clinical or commercial performance.
+**Completed: all four real-data endpoints evaluated. See [V2 results and verification scope](../reports/V2_RESULTS.md).** V1 hERG is retained as a separate completed experiment. V2 expands the research design; it does not establish clinical or commercial performance.
 
 | Key | TDC-derived mirror | Task | Pharmaceutical research relevance |
 |---|---|---|---|
@@ -80,7 +80,7 @@ Optional personal research-only TabPFN-3 classification (not required to complet
 
 ## Return for verification
 
-Send each endpoint's **metrics.json** from the combined TabPFN-v2 runs (and baseline metrics if useful). The report includes source and feature manifests, repeat-level metrics, model/checkpoint identifiers and prediction/partition hashes. Keep molecule-level predictions, partition CSVs, raw snapshots and model weights local. If further verification is needed, share aggregate audit only. See [results template](../reports/V2_RESULTS.md).
+Send each endpoint's **metrics.json** from the combined TabPFN-v2 runs (and baseline metrics if useful). The report includes source and feature manifests, repeat-level metrics, model/checkpoint identifiers and prediction/partition hashes. Keep molecule-level predictions, partition CSVs, raw snapshots and model weights local. If further verification is needed, share aggregate audit only. See [completed results](../reports/V2_RESULTS.md).
 
 ## Research references
 

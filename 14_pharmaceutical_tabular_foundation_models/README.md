@@ -1,8 +1,8 @@
 # Project 14 — Pharmaceutical Tabular Foundation Models
 
-**V1 | Completed and verified. V2 | Multi-endpoint classification and regression implementation ready for local execution; results pending.**
+**V1 | Completed and verified. V2 | Four real-data endpoints completed; aggregate results and three endpoint prediction/partition artifacts reviewed.**
 
-Start [V2 here](v2/README.md); V1 instructions and results below are preserved.
+See [V2 results](reports/V2_RESULTS.md) and [reproduction instructions](v2/README.md); V1 instructions and results below are preserved.
 
 Research question: can pretrained tabular foundation models improve small-data molecular-property classification under scaffold-separated validation? This is a personal, research-only portfolio project, not clinical decision support, a regulatory safety claim, or a commercial model.
 
@@ -124,7 +124,7 @@ Each run saves local predictions.csv and metrics.json. Send aggregate metrics.js
 | Version | Research objective | Status |
 |---|---|---|
 | V1 | Real TDC small-data scaffold benchmark, fixed classical models and TabPFN | Completed; both foundation comparisons verified |
-| V2 | Repeated scaffold splits, calibration and cluster uncertainty; additional ADMET classification and regression endpoints | [Implemented; local real-data runs pending](v2/README.md) |
+| V2 | Repeated scaffold splits, calibration and cluster uncertainty; additional ADMET classification and regression endpoints | [Completed; see verification scope](reports/V2_RESULTS.md) |
 | V3 | Time/assay-aware ChEMBL validation, regression and external generalization | Planned |
 | V4 | Model monitoring and research workflow packaging, subject to licenses | Planned |
 
@@ -132,5 +132,10 @@ Each run saves local predictions.csv and metrics.json. Send aggregate metrics.js
 
 On 111 test molecules, random forest AUROC 0.9127 vs TabPFN-v2 0.8974; TabPFN-v2 Brier 0.1143 and balanced accuracy 0.8581, best among evaluated models. See [V1 report](reports/V1_RESULTS.md) for verification, similarity diagnostics and limitations. The 655-row named mirror was used, not the original official 648-row benchmark.
 
-The optional non-commercial research TabPFN-3 comparison also completed: test AUROC 0.9138, AP 0.9571, Brier 0.1071, balanced accuracy 87.16%. Its AUROC edge over random forest is only 0.0011; no significant superiority claim. See [final V1 results](reports/V1_RESULTS.md). V2 is implemented; local real-data runs, prospective and external validation remain pending.
+The optional non-commercial research TabPFN-3 comparison also completed: test AUROC 0.9138, AP 0.9571, Brier 0.1071, balanced accuracy 87.16%. Its AUROC edge over random forest is only 0.0011; no significant superiority claim. See [final V1 results](reports/V1_RESULTS.md). V2 real-data runs are completed; prospective and external validation remain pending.
 
+
+
+## Verified V2 outcomes
+
+Four public TDC-derived endpoint snapshots (3,127 source records; 3,006 endpoint-specific standardized molecules), three fixed scaffold repeats each, 60 model-repeat evaluations. TabPFN-v2 leads DILI AUROC (0.7716 vs logistic 0.7256) and Caco2 MAE (0.3679 vs gradient boosting 0.3987). Random forest leads bioavailability AUROC (0.6267 vs 0.6188). Microsome gradient boosting leads MAE (32.1035 vs 33.0490), while TabPFN-v2 leads RMSE (44.6049) and R² (0.1768); its nominal 90% interval covers 84.68%. No universal superiority or clinical validity claim. See the [V2 report](reports/V2_RESULTS.md) for provenance, calibration, uncertainty, and DILI artifact-verification limitations.
