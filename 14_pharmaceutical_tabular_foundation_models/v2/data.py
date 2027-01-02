@@ -1,6 +1,7 @@
 """Versioned real-data ingestion and repeated scaffold partitions."""
 import io
 import json
+from collections import Counter
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -79,8 +80,32 @@ def collapse(records, task):
         "different_label_rows": int(records.molecule.isin(conflicts).sum()), "collapsed_or_excluded_rows": len(records)-len(kept),
         "rule": "exclude conflicting class labels" if task == "classification" else "median across canonical molecule records"}
 
+def collect_features(raw, task, chemistry_errors):
+    """Exclude only recognized chemistry failures; unexpected errors still stop."""
+    rows = []
+    reasons = Counter()
+    class_counts = Counter()
+    for i, (smi, y) in enumerate(zip(raw.SMILES, raw.Y), start=1):
+        try:
+            result = molecular_features(smi)
+        except chemistry_errors as exc:
+            result = None
+            reason = type(exc).__name__
+        else:
+            reason = "invalid_or_nonfinite_features"
+        if result is None:
+            reasons[reason] += 1
+            if task == "classification":
+                class_counts[str(int(y))] += 1
+            print(f"Excluded source row {i}: {reason}", flush=True)
+            continue
+        key, group, vector = result
+        rows.append({"molecule": key, "scaffold": group, "label": float(y), **dict(zip(FEATURES, vector))})
+    return rows, {"invalid_by_reason": dict(reasons), "invalid_by_class": dict(class_counts)}
+
 def prepare(snapshot, out):
     from rdkit import rdBase
+    from rdkit.Chem.rdchem import MolSanitizeException, KekulizeException
     snapshot, out = Path(snapshot), Path(out)
     if out.exists():
         raise FileExistsError(out)
@@ -93,19 +118,15 @@ def prepare(snapshot, out):
     raw = parse(source.read_bytes(), m["task"])
     if len(raw) != m["n"]:
         raise ValueError("Row count mismatch")
-    rows = []
-    for smi, y in zip(raw.SMILES, raw.Y):
-        result = molecular_features(smi)
-        if result is not None:
-            key, group, vector = result
-            rows.append({"molecule": key, "scaffold": group, "label": float(y), **dict(zip(FEATURES, vector))})
+    rows, invalid_audit = collect_features(raw, m["task"], (MolSanitizeException, KekulizeException))
+    print("Chemistry exclusion audit:", json.dumps(invalid_audit), flush=True)
     clean, audit = collapse(pd.DataFrame(rows), m["task"])
     for seed in SEEDS:
         split(clean, m["task"], seed)
     out.mkdir(parents=True)
     clean.to_csv(out / "features.csv", index=False)
     save_json(out / "manifest.json", {"source": m, "n": len(clean), "invalid": len(raw)-len(rows),
-        "features_sha256": sha(out / "features.csv"), "rdkit": rdBase.rdkitVersion, "features": FEATURES, **audit})
+        "features_sha256": sha(out / "features.csv"), "rdkit": rdBase.rdkitVersion, "features": FEATURES, **invalid_audit, **audit})
     print(m["dataset"], "prepared", len(clean), flush=True)
 
 def split(df, task, seed):

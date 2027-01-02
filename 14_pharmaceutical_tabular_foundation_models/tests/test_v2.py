@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from pharma14.data import FEATURES, save_json, sha
-from v2.data import parse, split, collapse, SEEDS
+from v2.data import parse, split, collapse, collect_features, SEEDS
 from v2.benchmark import conformal_radius, group_bootstrap, run
 
 class V2Tests(unittest.TestCase):
@@ -34,6 +34,20 @@ class V2Tests(unittest.TestCase):
         self.assertEqual(len(collapse(df,"classification")[0]),119)
         reg,_ = collapse(df,"regression")
         self.assertEqual(reg.loc[reg.molecule=="m0","label"].iloc[0],.5)
+    def test_chemistry_exclusion(self):
+        from unittest.mock import patch
+        class MockChemistryError(Exception):
+            pass
+        raw = pd.DataFrame({"SMILES": ["C", "bad", "missing"], "Y": [0, 1, 0]})
+        good = ("C", "__ACYCLIC__", np.zeros(len(FEATURES)))
+        with patch("v2.data.molecular_features", side_effect=[good, MockChemistryError(), None]):
+            rows, audit = collect_features(raw, "classification", (MockChemistryError,))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(audit["invalid_by_reason"], {"MockChemistryError": 1, "invalid_or_nonfinite_features": 1})
+        self.assertEqual(audit["invalid_by_class"], {"0": 1, "1": 1})
+        with patch("v2.data.molecular_features", side_effect=RuntimeError("unexpected")):
+            with self.assertRaises(RuntimeError):
+                collect_features(raw, "classification", (MockChemistryError,))
     def test_calibration_and_bootstrap(self):
         self.assertEqual(conformal_radius(np.arange(10),np.zeros(10)),9)
         b = group_bootstrap(self.df.label,self.df.label,self.df.scaffold,"classification",42)
