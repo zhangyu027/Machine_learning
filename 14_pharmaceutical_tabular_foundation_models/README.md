@@ -1,6 +1,8 @@
 # Project 14 — Pharmaceutical Tabular Foundation Models
 
-**V1 | Real-data classical, TabPFN-v2 and TabPFN-3 benchmarks completed; prediction verification passed.**
+**V1 | Completed and verified. V2 | Multi-endpoint classification and regression implementation ready for local execution; results pending.**
+
+Start [V2 here](v2/README.md); V1 instructions and results below are preserved.
 
 Research question: can pretrained tabular foundation models improve small-data molecular-property classification under scaffold-separated validation? This is a personal, research-only portfolio project, not clinical decision support, a regulatory safety claim, or a commercial model.
 
@@ -9,7 +11,7 @@ Research question: can pretrained tabular foundation models improve small-data m
 - Therapeutics Data Commons (TDC) hERG Wang dataset: 648 labeled molecular records, binary classification (1 blocker, 0 non-blocker), originally reported in Wang et al. (2016). [Dataset description and CC BY 4.0 license](https://pytdc.arcell.ai/datasets/tox/hERG), [Harvard Dataverse DOI](https://doi.org/10.7910/DVN/21LKWG).
 - Direct public [Dataverse file API](https://dataverse.harvard.edu/api/access/datafile/4259588), mapped by [TDC metadata](https://tdc.readthedocs.io/en/main/_modules/tdc/metadata.html). No PyTDC package dependency; original tab bytes and provenance are frozen locally. The API has not been contacted from this development environment; the user's first run verifies actual availability and schema.
 - hERG blockade is an in-vitro liability endpoint used in pharmaceutical screening; it is not a diagnosis or proof of clinical cardiac safety. No drug selection, dosing or synthesis recommendations.
-- ChEMBL, larger TDC ADMET endpoints, external assay validation and regression are planned extensions, not implemented or claimed.
+- V2 implements additional TDC-derived ADMET classification and regression endpoints. ChEMBL and independent assay validation remain planned.
 
 ## Architecture
 
@@ -122,7 +124,7 @@ Each run saves local predictions.csv and metrics.json. Send aggregate metrics.js
 | Version | Research objective | Status |
 |---|---|---|
 | V1 | Real TDC small-data scaffold benchmark, fixed classical models and TabPFN | Completed; both foundation comparisons verified |
-| V2 | Repeated scaffold splits, calibration and cluster uncertainty; additional ADMET endpoints | Planned |
+| V2 | Repeated scaffold splits, calibration and cluster uncertainty; additional ADMET classification and regression endpoints | [Implemented; local real-data runs pending](v2/README.md) |
 | V3 | Time/assay-aware ChEMBL validation, regression and external generalization | Planned |
 | V4 | Model monitoring and research workflow packaging, subject to licenses | Planned |
 
@@ -130,4 +132,5 @@ Each run saves local predictions.csv and metrics.json. Send aggregate metrics.js
 
 On 111 test molecules, random forest AUROC 0.9127 vs TabPFN-v2 0.8974; TabPFN-v2 Brier 0.1143 and balanced accuracy 0.8581, best among evaluated models. See [V1 report](reports/V1_RESULTS.md) for verification, similarity diagnostics and limitations. The 655-row named mirror was used, not the original official 648-row benchmark.
 
-The optional non-commercial research TabPFN-3 comparison also completed: test AUROC 0.9138, AP 0.9571, Brier 0.1071, balanced accuracy 87.16%. Its AUROC edge over random forest is only 0.0011; no significant superiority claim. See [final V1 results](reports/V1_RESULTS.md). V2 is planned; prospective and external validation remain pending.
+The optional non-commercial research TabPFN-3 comparison also completed: test AUROC 0.9138, AP 0.9571, Brier 0.1071, balanced accuracy 87.16%. Its AUROC edge over random forest is only 0.0011; no significant superiority claim. See [final V1 results](reports/V1_RESULTS.md). V2 is implemented; local real-data runs, prospective and external validation remain pending.
+
