@@ -13,5 +13,5 @@ dependencies = ["numpy>=1.26,<3", "pandas>=2.2,<3", "scikit-learn>=1.4,<2", "rdk
 foundation = ["tabpfn>=8", "huggingface-hub>=0.24"]
 
 [tool.setuptools.packages.find]
-include = ["pharma14*", "v2*"]
+include = ["pharma14*", "v2*", "v3*"]
 

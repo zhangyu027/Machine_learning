@@ -125,7 +125,7 @@ Each run saves local predictions.csv and metrics.json. Send aggregate metrics.js
 |---|---|---|
 | V1 | Real TDC small-data scaffold benchmark, fixed classical models and TabPFN | Completed; both foundation comparisons verified |
 | V2 | Repeated scaffold splits, calibration and cluster uncertainty; additional ADMET classification and regression endpoints | [Completed; see verification scope](reports/V2_RESULTS.md) |
-| V3 | Time/assay-aware ChEMBL validation, regression and external generalization | Planned |
+| V3 | ChEMBL EGFR assay-aware temporal regression and novel-scaffold test subset | [Code ready; real-data execution pending](v3/README.md) |
 | V4 | Model monitoring and research workflow packaging, subject to licenses | Planned |
 
 ## Verified V1 outcomes
@@ -139,3 +139,8 @@ The optional non-commercial research TabPFN-3 comparison also completed: test AU
 ## Verified V2 outcomes
 
 Four public TDC-derived endpoint snapshots (3,127 source records; 3,006 endpoint-specific standardized molecules), three fixed scaffold repeats each, 60 model-repeat evaluations. TabPFN-v2 leads DILI AUROC (0.7716 vs logistic 0.7256) and Caco2 MAE (0.3679 vs gradient boosting 0.3987). Random forest leads bioavailability AUROC (0.6267 vs 0.6188). Microsome gradient boosting leads MAE (32.1035 vs 33.0490), while TabPFN-v2 leads RMSE (44.6049) and R² (0.1768); its nominal 90% interval covers 84.68%. No universal superiority or clinical validity claim. See the [V2 report](reports/V2_RESULTS.md) for provenance, calibration, uncertainty, and DILI artifact-verification limitations.
+
+
+## V3 — ChEMBL assay-aware temporal validation
+
+[Start V3 here](v3/README.md). The fixed first cohort is human EGFR binding IC50 from the official ChEMBL API, with assay confidence and document metadata, audited exact-relation nM-only pIC50 regression, fixed publication-year windows, molecule/assay/document disjointness, and a strict novel-scaffold test subset. Classical models and the same pinned V2 TabPFN regressor are evaluated with validation-only intervals. This is retrospective target-potency research, not an additional ADMET endpoint, independent external validation or clinical performance. Offline tests passed; live API and local model runs pending. V1 and V2 results remain unchanged.
