@@ -125,7 +125,7 @@ Each run saves local predictions.csv and metrics.json. Send aggregate metrics.js
 |---|---|---|
 | V1 | Real TDC small-data scaffold benchmark, fixed classical models and TabPFN | Completed; both foundation comparisons verified |
 | V2 | Repeated scaffold splits, calibration and cluster uncertainty; additional ADMET classification and regression endpoints | [Completed; see verification scope](reports/V2_RESULTS.md) |
-| V3 | ChEMBL EGFR assay-aware temporal regression and novel-scaffold test subset | [Code ready; real-data execution pending](v3/README.md) |
+| V3 | ChEMBL EGFR assay-aware temporal regression and novel-scaffold test subset | [Completed; independently verified](reports/V3_RESULTS.md) |
 | V4 | Model monitoring and research workflow packaging, subject to licenses | Planned |
 
 ## Verified V1 outcomes
@@ -143,4 +143,9 @@ Four public TDC-derived endpoint snapshots (3,127 source records; 3,006 endpoint
 
 ## V3 — ChEMBL assay-aware temporal validation
 
-[Start V3 here](v3/README.md). The fixed first cohort is human EGFR binding IC50 from the official ChEMBL API, with assay confidence and document metadata, audited exact-relation nM-only pIC50 regression, fixed publication-year windows, molecule/assay/document disjointness, and a strict novel-scaffold test subset. Classical models and the same pinned V2 TabPFN regressor are evaluated with validation-only intervals. This is retrospective target-potency research, not an additional ADMET endpoint, independent external validation or clinical performance. Offline tests passed; live API and local model runs pending. V1 and V2 results remain unchanged.
+[Start V3 here](v3/README.md). The fixed first cohort is human EGFR binding IC50 from the official ChEMBL API, with assay confidence and document metadata, audited exact-relation nM-only pIC50 regression, fixed publication-year windows, molecule/assay/document disjointness, and a strict novel-scaffold test subset. Classical models and the same pinned V2 TabPFN regressor are evaluated with validation-only intervals. This is retrospective target-potency research, not an additional ADMET endpoint, independent external validation or clinical performance. Offline tests, real API retrieval, model runs and artifact checks completed. See [V3 report](reports/V3_RESULTS.md). V1 and V2 results remain unchanged.
+
+
+### Verified V3 finding
+
+ChEMBL_37 EGFR binding IC50: 24,925 API activities, 7,745 canonical molecules after curation; 2,871 later-publication test molecules, including 2,551 novel-scaffold molecules. The training-mean baseline leads all five models (MAE 1.0944, R² −0.1809), while TabPFN-v2 yields MAE 1.2584, R² −0.5042 and nominal 90% interval coverage 76.59%. All models exhibit negative signed bias and negative R²; no deployment or clinical efficacy claim. [V3 report and verified artifact scope](reports/V3_RESULTS.md).

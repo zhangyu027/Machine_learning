@@ -1,6 +1,6 @@
 # Project 14 V3 — ChEMBL assay-aware temporal validation
 
-**Code implemented and offline tested; live retrieval and real-data evaluation pending.** This is an additive research package; V1/V2 remain unchanged. No clinical, commercial, prospective or external performance claim.
+**Completed: real ChEMBL retrieval, five-model evaluation and independent artifact verification. See [V3 results](../reports/V3_RESULTS.md).** This is an additive research package; V1/V2 remain unchanged. No clinical, commercial, prospective or external performance claim.
 
 ## Fixed research question
 
@@ -44,7 +44,7 @@ PY=/opt/anaconda3/envs/pharma_tabular/bin/python
 "$PY" -m v3.cli fetch --out data/v3/egfr-raw
 ```
 
-The API query pages all matches with deterministic ordering, then retrieves associated assay and document records in batches. It saves original response **text** in a JSON envelope with request URLs and hashes, plus parsed records, release identity and counts. No API key expected for the public endpoint; service limits may apply. This development environment could not live-fetch the API; the first user run verifies the actual schema and availability. Retrieval may take several minutes or longer. It retries temporary HTTP 429/5xx and network failures. If the response exceeds the declared ceiling, metadata is missing, or the release changes, stop and share the error; do not truncate or change filters silently. Review [ChEMBL data usage terms](https://chembl.gitbook.io/chembl-interface-documentation/about) and source attribution.
+The API query pages all matches with deterministic ordering, then retrieves associated assay and document records in batches. It saves original response **text** in a JSON envelope with request URLs and hashes, plus parsed records, release identity and counts. No API key expected for the public endpoint; service limits may apply. User-run API retrieval succeeded for ChEMBL_37; the development environment did not independently retrieve the raw data. Retrieval may take several minutes or longer. It retries temporary HTTP 429/5xx and network failures. If the response exceeds the declared ceiling, metadata is missing, or the release changes, stop and share the error; do not truncate or change filters silently. Review [ChEMBL data usage terms](https://chembl.gitbook.io/chembl-interface-documentation/about) and source attribution.
 
 ### 2. Prepare the assay-aware temporal cohort
 
@@ -82,7 +82,7 @@ The combined run repeats classical baselines with identical partitions. The veri
 open runs/v3/egfr-tabpfn2
 ```
 
-Send **metrics.json** and the verifier's aggregate output first. Keep raw records, per-molecule predictions, partition files and model weights local; no publication of those files. If needed, perform further local checks. [Results template](../reports/V3_RESULTS.md). No resume performance claim until evaluated.
+Send **metrics.json** and the verifier's aggregate output first. Keep raw records, per-molecule predictions, partition files and model weights local; no publication of those files. If needed, perform further local checks. [Completed results](../reports/V3_RESULTS.md). Resume claims should include the negative generalization finding.
 
 ## Research literature
 

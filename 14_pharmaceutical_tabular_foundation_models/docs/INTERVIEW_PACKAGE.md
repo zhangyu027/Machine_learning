@@ -35,3 +35,20 @@ Implementation phrasing: Designed a scaffold-separated pharmaceutical property b
 **Resume-ready portfolio bullet:** Built a reproducible pharmaceutical ADMET foundation-model benchmark across four public datasets (3,006 endpoint-specific standardized molecules, 60 model-repeat evaluations), using scaffold-isolated splits, audited RDKit preprocessing and validation-only uncertainty calibration; achieved DILI AUROC 0.772 and reduced Caco2 MAE by 7.74% versus the strongest classical comparator, while documenting endpoint-specific limitations and interval undercoverage.
 
 See [V2 results](../reports/V2_RESULTS.md) for exact metrics and verification scope. Do not frame this as commercial pharma employment, clinical deployment or regulatory evidence.
+
+
+## V3 — ChEMBL assay-aware temporal validation: completed
+
+**Pitch:** I extended the curated ADMET benchmark to official ChEMBL assay data and predeclared chronological validation. I ingested 24,925 binding IC50 activities for human EGFR, curated 7,745 canonical molecules and evaluated 2,871 later-publication molecules (2,551 novel scaffolds). All model families used the same fixed 900-molecule training sample. The mean baseline beat every learned model: MAE 1.0944 vs TabPFN-v2 1.2584; TabPFN coverage fell to 76.59% against nominal 90%. This is a credible negative generalization finding rather than a successful predictive deployment. I verified molecule, assay and document isolation, fingerprints, validation-based intervals and metrics.
+
+| Interview question | Evidence-based answer |
+|---|---|
+| Why did you move from TDC mirrors to ChEMBL? | To demonstrate API lineage, measurement curation and realistic publication-year holdout. |
+| Why did the foundation model fail to outperform the mean? | Test mean pIC50 rose from 6.8767 (sampled train) to 7.3860, and 88.85% of test molecules have new scaffolds. These are observed shifts, not causal attribution. |
+| Why not tune until it wins? | Test outcomes are now known; changing the protocol would risk overfitting. Preregister a new validation cohort and train-size/assay-context study. |
+| Did the uncertainty intervals work? | TabPFN reached 76.59% full-test coverage and 75.74% on novel scaffolds; the nominal 90% level did not hold under this shift. |
+| What would you do in industry? | Reject deployment at current reliability; investigate assay comparability, time-specific calibration, measurement censoring and external validation. |
+
+**Resume-ready research accomplishment:** Built an auditable ChEMBL-integrated pharmaceutical ML benchmark across 24,925 activity records and 7,745 standardized molecules, enforcing publication-year, molecule, assay and document separation. Independently verified five-model predictions on 2,871 later-publication molecules; identified foundation-model underperformance versus a mean baseline and 13.4 percentage-point conformal undercoverage, informing model risk and validation decisions.
+
+See [V3 report](../reports/V3_RESULTS.md). V1–V3 are completed retrospective studies, not clinical deployment or prospective validation.
